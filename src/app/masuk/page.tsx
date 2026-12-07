@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getCurrentUserAndProfile } from "@/lib/auth";
+import { isAdminRole } from "@/lib/constants";
 import { LoginForm } from "@/components/auth/LoginForm";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Masuk Penjual",
@@ -8,9 +13,27 @@ export const metadata: Metadata = {
 export default async function MasukPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; confirmed?: string; authError?: string }>;
 }) {
-  const params = await searchParams;
+  const [{ user, profile }, params] = await Promise.all([
+    getCurrentUserAndProfile(),
+    searchParams,
+  ]);
+
+  if (user) {
+    if (isAdminRole(profile?.role ?? profile?.peran)) {
+      redirect("/admin");
+    }
+    const target =
+      params.next &&
+      params.next.startsWith("/") &&
+      !params.next.startsWith("//") &&
+      !params.next.startsWith("/admin")
+        ? params.next
+        : "/dashboard";
+    redirect(target);
+  }
+
   const nextPath = params.next ?? "/dashboard";
 
   return (
@@ -22,7 +45,11 @@ export default async function MasukPage({
         <p className="text-sm text-muted mb-6">
           Kelola barang preloved Anda di Kota Padang. Pembeli tidak perlu akun untuk mencari barang.
         </p>
-        <LoginForm nextPath={nextPath} />
+        <LoginForm
+          nextPath={nextPath}
+          confirmed={params.confirmed === "1"}
+          authError={params.authError}
+        />
       </div>
     </div>
   );

@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { CACHE_TAGS } from "@/lib/queries";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   KECAMATAN_PADANG,
+  SITE_URL,
   isValidWhatsapp,
   normalizeWhatsapp,
 } from "@/lib/constants";
@@ -119,6 +121,7 @@ export async function registerAction(
     email,
     password,
     options: {
+      emailRedirectTo: `${SITE_URL}/auth/callback`,
       data: {
         nama,
         whatsapp,
@@ -160,6 +163,16 @@ export async function logoutAction() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     await supabase.auth.signOut();
+  }
+  const cookieStore = await cookies();
+  for (const cookie of cookieStore.getAll()) {
+    if (cookie.name.startsWith("sb-")) {
+      cookieStore.set(cookie.name, "", {
+        path: "/",
+        maxAge: 0,
+        expires: new Date(0),
+      });
+    }
   }
   revalidatePath("/", "layout");
   redirect("/");

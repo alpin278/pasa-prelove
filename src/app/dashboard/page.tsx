@@ -11,6 +11,7 @@ import {
   type ListingStatus,
 } from "@/lib/constants";
 import { SellerListingActions } from "@/components/dashboard/SellerListingActions";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 export const metadata: Metadata = {
   title: "Dashboard Penjual",
@@ -45,7 +46,7 @@ function statusLabel(status: ListingStatus) {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ galat?: string }>;
+  searchParams: Promise<{ galat?: string; welcome?: string }>;
 }) {
   const { user, profile } = await requireSeller("/dashboard");
   const params = await searchParams;
@@ -132,6 +133,21 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-6">
+      {params.welcome === "1" && (
+        <div
+          role="status"
+          className="p-4 rounded-[14px] bg-pastel-green border border-accent-green/40 text-sm text-ink flex items-start gap-2.5"
+        >
+          <i
+            className="bi bi-check-circle-fill text-brand-700 text-base shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
+          <span>
+            Selamat datang di Pasa Prelove! Email kamu berhasil dikonfirmasi dan akun penjual sudah siap digunakan.
+          </span>
+        </div>
+      )}
+
       {params.galat === "khusus-admin" && (
         <div className="p-3.5 rounded-[12px] bg-pastel-orange border border-warning/40 text-sm text-ink">
           Halaman admin hanya bisa diakses oleh akun dengan peran admin atau super admin.
@@ -153,13 +169,16 @@ export default async function DashboardPage({
             Kelola barang preloved Anda. Saat barang ditandai terjual, kode transaksi otomatis dibuat untuk pembeli memberi rating.
           </p>
         </div>
-        <Link
-          href="/dashboard/tambah"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
-        >
-          <i className="bi bi-plus-circle" aria-hidden="true" />
-          <span>Tambah Barang</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/dashboard/tambah"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
+          >
+            <i className="bi bi-plus-circle" aria-hidden="true" />
+            <span>Tambah Barang</span>
+          </Link>
+          <LogoutButton variant="solid" />
+        </div>
       </div>
 
       {/* Ringkasan Statistik */}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useClientAuth } from "@/lib/useClientAuth";
-import { logoutAction } from "@/app/actions/auth";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SupportNavButton } from "@/components/SupportNavButton";
 
 export function Navbar() {
@@ -89,16 +89,7 @@ export function Navbar() {
                     {role === "super_admin" ? "Super Admin" : "Panel Admin"}
                   </span>
                 </Link>
-                <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-9 sm:h-9 md:w-auto md:h-auto md:px-3 md:py-2 rounded-[10px] sm:rounded-[12px] border border-line text-xs sm:text-sm text-muted hover:text-danger hover:border-danger transition-opacity duration-150 cursor-pointer shrink-0"
-                    aria-label="Keluar akun"
-                  >
-                    <i className="bi bi-box-arrow-right" aria-hidden="true" />
-                    <span className="hidden md:inline">Keluar</span>
-                  </button>
-                </form>
+                <LogoutButton />
               </>
             ) : (
               <>
@@ -118,16 +109,7 @@ export function Navbar() {
                     {nama ?? "Akun"}
                   </span>
                 </Link>
-                <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-9 sm:h-9 md:w-auto md:h-auto md:px-3 md:py-2 rounded-[10px] sm:rounded-[12px] border border-line text-xs sm:text-sm text-muted hover:text-danger hover:border-danger transition-opacity duration-150 cursor-pointer shrink-0"
-                    aria-label="Keluar akun"
-                  >
-                    <i className="bi bi-box-arrow-right" aria-hidden="true" />
-                    <span className="hidden md:inline">Keluar</span>
-                  </button>
-                </form>
+                <LogoutButton />
               </>
             )
           ) : (

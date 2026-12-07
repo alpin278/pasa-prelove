@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getCurrentUserAndProfile } from "@/lib/auth";
+import { isAdminRole } from "@/lib/constants";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Daftar Penjual",
 };
 
-export default function DaftarPage() {
+export default async function DaftarPage() {
+  const { user, profile } = await getCurrentUserAndProfile();
+
+  if (user) {
+    if (isAdminRole(profile?.role ?? profile?.peran)) {
+      redirect("/admin");
+    }
+    redirect("/dashboard");
+  }
+
   return (
     <div className="max-w-md mx-auto px-4 py-12">
       <div className="bg-surface border border-line rounded-[20px] p-6 sm:p-8">
