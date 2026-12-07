@@ -79,9 +79,12 @@ export const WELCOME_STORAGE_KEY = "pasa-welcome-seen";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://alfiin.my.id";
 
+export const SAWERIA_USERNAME = "alfinfebrian";
+export const SOCIABUZZ_USERNAME = "apinbian"; // Ubah username Sociabuzz di sini kapan saja
+
 export const SUPPORT_LINKS = {
-  saweria: "https://saweria.co/alfinfebrian",
-  sociabuzz: "https://sociabuzz.com/apinbian",
+  saweria: `https://saweria.co/${SAWERIA_USERNAME}`,
+  sociabuzz: `https://sociabuzz.com/${SOCIABUZZ_USERNAME}`,
   qrisImage: "/qris.png",
 } as const;
 

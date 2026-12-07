@@ -1,6 +1,17 @@
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 
+export const TEST_WEBHOOK_ZERO_UUID = "00000000-0000-0000-0000-000000000000";
+
+export function extractWebhookPayloadId(
+  payload: Record<string, unknown>
+): string | null {
+  const raw = payload.id ?? payload.transaction_id ?? payload.donation_id;
+  if (raw === null || raw === undefined) return null;
+  const trimmed = String(raw).trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export interface WebhookVerifyResult {
   ok: boolean;
   status: number;

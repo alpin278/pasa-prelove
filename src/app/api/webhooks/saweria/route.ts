@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerWebhookSupabaseClient } from "@/lib/supabase/service";
-import { verifyWebhookToken } from "@/lib/webhookAuth";
+import {
+  TEST_WEBHOOK_ZERO_UUID,
+  extractWebhookPayloadId,
+  verifyWebhookToken,
+} from "@/lib/webhookAuth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,6 +54,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const payloadId = extractWebhookPayloadId(payload);
+
+  // Abaikan payload uji dengan zero UUID tanpa menyimpan ke database
+  if (payloadId === TEST_WEBHOOK_ZERO_UUID) {
+    return NextResponse.json(
+      { ok: true, ignored: true, reason: "Payload uji diabaikan." },
+      { status: 200 }
+    );
+  }
+
   const rawName = String(
     payload.donator_name ?? payload.donor_name ?? "Pendukung Saweria"
   ).trim();
@@ -69,6 +83,28 @@ export async function POST(request: NextRequest) {
 
   const supabase = createServerWebhookSupabaseClient();
 
+  // Idempotensi: cegah duplikasi bila raw_payload->>id sudah tercatat
+  if (payloadId) {
+    const { data: existing } = await supabase
+      .from("donations")
+      .select("id")
+      .eq("source", "saweria")
+      .filter("raw_payload->>id", "eq", payloadId)
+      .limit(1);
+
+    if (existing && existing.length > 0) {
+      return NextResponse.json(
+        { ok: true, duplicate: true, ignored: true },
+        { status: 200 }
+      );
+    }
+  }
+
+  const storedPayload =
+    payloadId && payload.id === undefined
+      ? { ...payload, id: payloadId }
+      : payload;
+
   const { error } = await supabase.from("donations").insert({
     donor_name: rawName || "Anonim",
     amount: Math.round(rawAmount),
@@ -76,7 +112,7 @@ export async function POST(request: NextRequest) {
     source: "saweria",
     is_anonymous: isAnonymous,
     status: "pending",
-    raw_payload: payload,
+    raw_payload: storedPayload,
   });
 
   if (error) {
