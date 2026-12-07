@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClientAuth } from "@/lib/useClientAuth";
+import { isAuthRoute } from "@/lib/routes";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SupportNavButton } from "@/components/SupportNavButton";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
@@ -11,8 +12,8 @@ export function Navbar() {
   const pathname = usePathname();
   const { isLoggedIn, nama, email, fotoUrl, role, isAdmin } = useClientAuth();
 
-  // Layar transisi /auth/callback tampil bersih tanpa navbar
-  if (pathname.startsWith("/auth/")) {
+  // Rute autentikasi tampil bersih tanpa navbar utama
+  if (isAuthRoute(pathname)) {
     return null;
   }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_UPDATED_EVENT, readCartItems } from "@/lib/cart";
+import { isAuthRoute } from "@/lib/routes";
 import { useClientAuth } from "@/lib/useClientAuth";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
 import { LogoutButton } from "@/components/auth/LogoutButton";
@@ -90,8 +91,8 @@ export function MobileBottomNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Layar transisi /auth/callback tampil bersih tanpa navigasi bawah
-  if (pathname.startsWith("/auth/")) {
+  // Rute autentikasi tampil bersih tanpa navigasi bawah
+  if (isAuthRoute(pathname)) {
     return null;
   }
 
@@ -104,9 +105,7 @@ export function MobileBottomNav() {
   const isProfileActive =
     profileMenuOpen ||
     (pathname.startsWith("/dashboard") && !pathname.startsWith("/dashboard/tambah")) ||
-    pathname.startsWith("/admin") ||
-    pathname === "/masuk" ||
-    pathname === "/daftar";
+    pathname.startsWith("/admin");
 
   return (
     <div ref={menuContainerRef} className="md:hidden">

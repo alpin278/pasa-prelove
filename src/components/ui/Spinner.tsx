@@ -63,16 +63,9 @@ export function AuthTransitionScreen({
     <div
       role="status"
       aria-live="polite"
-      className="min-h-[60vh] flex items-center justify-center px-4 py-12"
+      className="min-h-[calc(100dvh-96px)] flex items-center justify-center px-4 py-8"
     >
-      <div className="w-full max-w-sm rounded-[24px] bg-surface border border-line p-8 text-center space-y-5 shadow-sm">
-        <div className="inline-flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-brand-700">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-[11px] bg-brand-600 text-white text-sm">
-            <i className="bi bi-bag-heart" aria-hidden="true" />
-          </span>
-          <span>Pasa Prelove</span>
-        </div>
-
+      <div className="w-full max-w-sm rounded-[24px] bg-surface border border-line p-7 sm:p-8 text-center space-y-5 shadow-sm">
         <div className="flex justify-center">
           <div className="w-14 h-14 rounded-full bg-pastel-teal flex items-center justify-center">
             <Spinner size="lg" tone="brand" />

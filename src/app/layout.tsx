@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { AuthMinimalHeader } from "@/components/auth/AuthMinimalHeader";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { GlobalModals } from "@/components/GlobalModals";
@@ -75,6 +76,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen flex flex-col bg-page text-ink antialiased">
         <Navbar />
+        <AuthMinimalHeader />
         <main className="flex-1">{children}</main>
         <Footer />
         <MobileBottomNav />

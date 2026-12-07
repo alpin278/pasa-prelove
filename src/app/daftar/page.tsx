@@ -21,12 +21,12 @@ export default async function DaftarPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-surface border border-line rounded-[20px] p-6 sm:p-8">
-        <h1 className="font-display text-2xl font-bold text-ink mb-1">
+    <div className="w-full max-w-md mx-auto px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pt-6 sm:pb-12">
+      <div className="bg-surface border border-line rounded-[20px] p-5 sm:p-8">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-ink mb-1">
           Daftar Akun Penjual
         </h1>
-        <p className="text-sm text-muted mb-6">
+        <p className="text-sm text-muted mb-5 sm:mb-6">
           Gratis tanpa biaya langganan. Listing langsung tayang di seluruh Kota Padang.
         </p>
         <RegisterForm />

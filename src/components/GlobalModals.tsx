@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import type { LeaderboardEntry } from "@/lib/types";
 import { WELCOME_STORAGE_KEY } from "@/lib/constants";
+import { isAuthRoute } from "@/lib/routes";
 
 const LazyWelcomeModal = dynamic(
   () => import("@/components/WelcomeModal").then((m) => m.WelcomeModal),
@@ -37,9 +38,7 @@ const LazyFeedbackModal = dynamic(
 export function isWelcomeAutoAllowedRoute(pathname: string, search: string): boolean {
   // Jangan tampilkan modal sambutan otomatis di rute auth, dashboard, admin, atau saat URL punya parameter confirmed
   if (
-    pathname === "/masuk" ||
-    pathname === "/daftar" ||
-    pathname.startsWith("/auth") ||
+    isAuthRoute(pathname) ||
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/admin")
   ) {

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isAuthRoute } from "@/lib/routes";
 import { triggerOpenWelcomeModal } from "@/components/WelcomeModal";
 import { triggerOpenFeedbackModal } from "@/components/FeedbackModal";
 
 export function Footer() {
   const pathname = usePathname();
-  if (pathname.startsWith("/auth/")) {
+  if (isAuthRoute(pathname)) {
     return null;
   }
   return (
