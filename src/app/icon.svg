@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pasaTeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6ECCCC" />
+      <stop offset="100%" stop-color="#3AA3AE" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#pasaTeal)" />
+  <path
+    d="M16 24 C22 14, 28 18, 32 10 C36 18, 42 14, 48 24 L44 26 C40 20, 35 21, 32 16 C29 21, 24 20, 20 26 Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M23 50 V28 H35 C41 28, 45 31.5, 45 37 C45 42.5, 41 46, 35 46 H29.5 V50 H23 Z M29.5 40.5 H34.5 C37.2 40.5, 38.8 39.1, 38.8 37 C38.8 34.9, 37.2 33.5, 34.5 33.5 H29.5 V40.5 Z"
+    fill="#FFFFFF"
+  />
+</svg>

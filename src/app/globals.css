@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  /* Skala teal merek */
+  --color-teal-300: #9dd0d2;
+  --color-teal-400: #76cfc9;
+  --color-teal-500: #5fbfc6;
+  --color-teal-600: #3aa3ae;
+  --color-teal-700: #237e88;
+  --color-brand-from: #6ecccc;
+  --color-brand-to: #64b8d2;
+
+  /* Pastel pendukung */
+  --color-pastel-blue: #cdeff1;
+  --color-pastel-teal: #d7f3f4;
+  --color-pastel-pink: #f9dfec;
+  --color-pastel-purple: #dde4f7;
+  --color-pastel-orange: #fdebd3;
+  --color-pastel-green: #ddf3e6;
+
+  /* Aksen data dan status */
+  --color-accent-violet: #6c7be0;
+  --color-accent-green: #58ca8a;
+  --color-accent-orange: #fbac4d;
+  --color-accent-pink: #e56ba0;
+  --color-whatsapp: #25d366;
+  --color-danger: #e5484d;
+  --color-warning: #f5a524;
+
+  /* Netral mode terang */
+  --color-bg: #f5f9f9;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-text-primary: #17323a;
+  --color-text-secondary: #6e8a90;
+  --color-border: #e2eded;
+}
+
+.dark {
+  --color-teal-500: #5fd3c9;
+  --color-pastel-blue: #1b3038;
+  --color-pastel-teal: #163034;
+  --color-pastel-pink: #37222e;
+  --color-pastel-purple: #232647;
+  --color-pastel-orange: #3a2b18;
+  --color-pastel-green: #1c3326;
+
+  --color-bg: #0c1b1e;
+  --color-surface: #13272b;
+  --color-surface-elevated: #1a3237;
+  --color-text-primary: #e9f4f2;
+  --color-text-secondary: #93b3ac;
+  --color-border: #224046;
+}
+
+@theme inline {
+  /* Fonts from next/font/google */
+  --font-display: var(--font-bricolage), "Inter", sans-serif;
+  --font-sans: var(--font-jakarta), "Inter", sans-serif;
+
+  /* Brand teal tokens */
+  --color-brand-300: var(--color-teal-300);
+  --color-brand-400: var(--color-teal-400);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-brand-from: var(--color-brand-from);
+  --color-brand-to: var(--color-brand-to);
+
+  /* Pastel tokens */
+  --color-pastel-blue: var(--color-pastel-blue);
+  --color-pastel-teal: var(--color-pastel-teal);
+  --color-pastel-pink: var(--color-pastel-pink);
+  --color-pastel-purple: var(--color-pastel-purple);
+  --color-pastel-orange: var(--color-pastel-orange);
+  --color-pastel-green: var(--color-pastel-green);
+
+  /* Accent & status tokens */
+  --color-accent-violet: var(--color-accent-violet);
+  --color-accent-green: var(--color-accent-green);
+  --color-accent-orange: var(--color-accent-orange);
+  --color-accent-pink: var(--color-accent-pink);
+  --color-whatsapp: var(--color-whatsapp);
+  --color-danger: var(--color-danger);
+  --color-warning: var(--color-warning);
+
+  /* Neutral surface & text tokens */
+  --color-page: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-ink: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
+  --color-line: var(--color-border);
+
+  /* Radii tokens */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --radius-modal: 24px;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pasa-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pasa-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pasa-sheet-in {
+  from {
+    opacity: 0.7;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-overlay {
+  animation: pasa-overlay-in 180ms ease-out forwards;
+}
+
+.animate-modal-card {
+  animation: pasa-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sheet-up {
+  animation: pasa-sheet-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-overlay,
+  .animate-modal-card,
+  .animate-sheet-up {
+    animation: none;
+  }
+}

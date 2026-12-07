@@ -1,0 +1,54 @@
+"use client";
+
+import Link from "next/link";
+import { triggerOpenWelcomeModal } from "@/components/WelcomeModal";
+import { triggerOpenFeedbackModal } from "@/components/FeedbackModal";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-line bg-surface mt-12 pb-24 md:pb-0">
+      <div className="max-w-6xl mx-auto px-4 py-6 space-y-4 text-sm text-muted">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div>
+            <p className="font-display font-bold text-ink">
+              Pasa Prelove{" "}
+              <span className="font-sans font-normal text-muted">
+                — Kota Padang
+              </span>
+            </p>
+            <p className="text-xs text-muted mt-0.5">
+              Platform penghubung penjual &amp; pembeli preloved Kota Padang.
+              Transaksi berlangsung langsung via WhatsApp dan COD.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
+            <button
+              type="button"
+              onClick={triggerOpenWelcomeModal}
+              className="text-brand-700 hover:underline cursor-pointer"
+            >
+              Ketentuan &amp; Dukungan
+            </button>
+            <span aria-hidden="true" className="text-line">
+              •
+            </span>
+            <Link href="/dukung" className="text-brand-700 hover:underline">
+              Dukung Admin
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              •
+            </span>
+            <button
+              type="button"
+              onClick={triggerOpenFeedbackModal}
+              className="text-brand-700 hover:underline cursor-pointer"
+            >
+              Saran &amp; Masukan
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
