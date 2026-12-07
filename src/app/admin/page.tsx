@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamicImport from "next/dynamic";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -17,17 +18,30 @@ import {
   AdminSellerButton,
 } from "@/components/admin/AdminActionButtons";
 import {
-  AdminDonationsTable,
-  AdminDonationTools,
-} from "@/components/admin/AdminDonationsPanel";
-import { AdminFeedbackTable } from "@/components/admin/AdminFeedbackPanel";
-import { AdminLogsTable } from "@/components/admin/AdminLogsPanel";
-import {
   AdminWorkspaceShell,
   type AdminQueryState,
   type AdminTabKey,
 } from "@/components/admin/AdminWorkspaceShell";
 import type { AdminLog, Donation, FeedbackItem } from "@/lib/types";
+
+const AdminDonationsTable = dynamicImport(() =>
+  import("@/components/admin/AdminDonationsPanel").then(
+    (m) => m.AdminDonationsTable
+  )
+);
+const AdminDonationTools = dynamicImport(() =>
+  import("@/components/admin/AdminDonationsPanel").then(
+    (m) => m.AdminDonationTools
+  )
+);
+const AdminFeedbackTable = dynamicImport(() =>
+  import("@/components/admin/AdminFeedbackPanel").then(
+    (m) => m.AdminFeedbackTable
+  )
+);
+const AdminLogsTable = dynamicImport(() =>
+  import("@/components/admin/AdminLogsPanel").then((m) => m.AdminLogsTable)
+);
 
 export const dynamic = "force-dynamic";
 

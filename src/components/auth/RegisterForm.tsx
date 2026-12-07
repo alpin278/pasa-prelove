@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { registerAction, type AuthActionState } from "@/app/actions/auth";
 import { KECAMATAN_PADANG } from "@/lib/constants";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const initialState: AuthActionState = {};
 
 export function RegisterForm() {
+  const [kecamatan, setKecamatan] = useState("");
   const [state, formAction, pending] = useActionState(
     registerAction,
     initialState
@@ -103,22 +105,22 @@ export function RegisterForm() {
         >
           Kecamatan di Kota Padang
         </label>
-        <select
+        <CustomSelect
           id="kecamatan"
           name="kecamatan"
-          required
-          defaultValue=""
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-        >
-          <option value="" disabled>
-            Pilih kecamatan...
-          </option>
-          {KECAMATAN_PADANG.map((kec) => (
-            <option key={kec.slug} value={kec.nama}>
-              {kec.nama}
-            </option>
-          ))}
-        </select>
+          value={kecamatan}
+          onChange={setKecamatan}
+          triggerBg="surface"
+          size="md"
+          placeholder="Pilih kecamatan..."
+          ariaLabel="Kecamatan di Kota Padang"
+          defaultIcon="bi-geo-alt"
+          options={KECAMATAN_PADANG.map((kec) => ({
+            value: kec.nama,
+            label: kec.nama,
+            icon: "bi-geo-alt",
+          }))}
+        />
       </div>
 
       <button

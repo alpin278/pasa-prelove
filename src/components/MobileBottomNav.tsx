@@ -4,13 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CART_UPDATED_EVENT, readCartItems } from "@/lib/cart";
+import { useClientAuth } from "@/lib/useClientAuth";
 
-interface MobileBottomNavProps {
-  isLoggedIn: boolean;
-  isAdmin: boolean;
-}
-
-export function MobileBottomNav({ isLoggedIn, isAdmin }: MobileBottomNavProps) {
+export function MobileBottomNav() {
+  const { isLoggedIn, isAdmin } = useClientAuth();
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
   const [cartCount, setCartCount] = useState(0);
@@ -85,7 +82,7 @@ export function MobileBottomNav({ isLoggedIn, isAdmin }: MobileBottomNavProps) {
       }`}
       style={{ bottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
     >
-      <div className="h-16 rounded-[999px] bg-surface/90 backdrop-blur-md border border-line shadow-[0_10px_28px_rgba(23,50,58,0.12)] px-2 grid grid-cols-5 items-center">
+      <div className="h-16 rounded-[999px] bg-surface/95 backdrop-blur-[4px] border border-line shadow-[0_8px_22px_rgba(23,50,58,0.12)] px-2 grid grid-cols-5 items-center">
         {/* 1. Beranda */}
         <Link
           href="/"

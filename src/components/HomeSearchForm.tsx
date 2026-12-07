@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category } from "@/lib/types";
 import { recordHabitSignal } from "@/lib/habitTracker";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export function HomeSearchForm({ categories }: { categories: Category[] }) {
   const router = useRouter();
@@ -47,19 +48,20 @@ export function HomeSearchForm({ categories }: { categories: Category[] }) {
       </div>
 
       {/* Dropdown kategori hanya di hero desktop; di mobile pindah ke section barang */}
-      <select
+      <CustomSelect
         value={kategori}
-        onChange={(e) => setKategori(e.target.value)}
-        aria-label="Pilih kategori"
-        className="hidden md:block px-3 py-2 rounded-[12px] border border-line bg-page text-sm text-ink focus:outline-none"
-      >
-        <option value="">Semua Kategori</option>
-        {categories.map((cat) => (
-          <option key={cat.slug} value={cat.slug}>
-            {cat.nama}
-          </option>
-        ))}
-      </select>
+        onChange={setKategori}
+        ariaLabel="Pilih kategori"
+        className="hidden md:block w-52 shrink-0"
+        options={[
+          { value: "", label: "Semua Kategori", icon: "bi-grid" },
+          ...categories.map((cat) => ({
+            value: cat.slug,
+            label: cat.nama,
+            icon: cat.ikon,
+          })),
+        ]}
+      />
 
       <button
         type="submit"

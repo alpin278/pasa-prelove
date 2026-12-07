@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { requireAdmin } from "@/lib/auth";
@@ -135,6 +136,7 @@ export async function adminSetDonationStatusAction(
         : `Tolak donasi ${summary}`),
   });
 
+  revalidateTag(CACHE_TAGS.donations);
   revalidatePath("/");
   revalidatePath("/dukung");
   revalidatePath("/admin");
@@ -207,6 +209,7 @@ export async function adminQuickAddDonationAction(input: {
     reason: `Tambah manual & verifikasi donasi ${donorName} (${formatRupiah(amount)}, ${source})`,
   });
 
+  revalidateTag(CACHE_TAGS.donations);
   revalidatePath("/");
   revalidatePath("/dukung");
   revalidatePath("/admin");
@@ -303,6 +306,7 @@ export async function adminBulkImportDonationsAction(
     reason: `Impor massal ${rowsToInsert.length} donasi terverifikasi`,
   });
 
+  revalidateTag(CACHE_TAGS.donations);
   revalidatePath("/");
   revalidatePath("/dukung");
   revalidatePath("/admin");
@@ -344,6 +348,7 @@ export async function adminDeleteDonationAction(
         : `Menghapus data donasi ${donationId}`),
   });
 
+  revalidateTag(CACHE_TAGS.donations);
   revalidatePath("/");
   revalidatePath("/dukung");
   revalidatePath("/admin");

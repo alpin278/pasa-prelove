@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -57,6 +58,8 @@ export async function submitRatingAction(input: {
   const row = Array.isArray(data) ? data[0] : data;
   const sellerId = row?.seller_id as string | undefined;
 
+  revalidateTag(CACHE_TAGS.ratings);
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");

@@ -1,16 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   updateProfileAction,
   type AuthActionState,
 } from "@/app/actions/auth";
 import { KECAMATAN_PADANG } from "@/lib/constants";
 import type { Profile } from "@/lib/types";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 const initialState: AuthActionState = {};
 
 export function ProfileForm({ profile }: { profile: Profile }) {
+  const [kecamatan, setKecamatan] = useState(profile.kecamatan);
   const [state, formAction, pending] = useActionState(
     updateProfileAction,
     initialState
@@ -70,19 +72,21 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         >
           Kecamatan di Kota Padang
         </label>
-        <select
+        <CustomSelect
           id="kecamatan"
           name="kecamatan"
-          required
-          defaultValue={profile.kecamatan}
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-        >
-          {KECAMATAN_PADANG.map((kec) => (
-            <option key={kec.slug} value={kec.nama}>
-              {kec.nama}
-            </option>
-          ))}
-        </select>
+          value={kecamatan}
+          onChange={setKecamatan}
+          triggerBg="surface"
+          size="md"
+          ariaLabel="Kecamatan di Kota Padang"
+          defaultIcon="bi-geo-alt"
+          options={KECAMATAN_PADANG.map((kec) => ({
+            value: kec.nama,
+            label: kec.nama,
+            icon: "bi-geo-alt",
+          }))}
+        />
       </div>
 
       <button

@@ -10,31 +10,37 @@ export interface CustomSelectOption {
 
 interface CustomSelectProps {
   id?: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   options: CustomSelectOption[];
+  placeholder?: string;
   ariaLabel?: string;
   className?: string;
   triggerBg?: "page" | "surface";
+  size?: "sm" | "md";
   disabled?: boolean;
   defaultIcon?: string;
 }
 
 export function CustomSelect({
   id,
+  name,
   value,
   onChange,
   options,
+  placeholder = "Pilih...",
   ariaLabel,
   className = "",
   triggerBg = "page",
+  size = "sm",
   disabled = false,
   defaultIcon,
 }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const selected = options.find((opt) => opt.value === value) ?? options[0];
+  const selected = options.find((opt) => opt.value === value) ?? null;
   const activeIcon = selected?.icon ?? defaultIcon;
 
   useEffect(() => {
@@ -73,6 +79,7 @@ export function CustomSelect({
       ref={containerRef}
       className={`relative ${open ? "z-30" : "z-auto"} ${className}`}
     >
+      {name && <input type="hidden" name={name} value={value} />}
       <button
         id={id}
         type="button"
@@ -81,9 +88,9 @@ export function CustomSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`w-full px-3 py-2 rounded-[12px] border text-sm text-ink flex items-center justify-between gap-2 transition-opacity duration-150 disabled:opacity-60 cursor-pointer ${
-          triggerBg === "surface" ? "bg-surface" : "bg-page"
-        } ${
+        className={`w-full rounded-[12px] border text-ink flex items-center justify-between gap-2 transition-opacity duration-150 disabled:opacity-60 cursor-pointer ${
+          size === "md" ? "px-3.5 py-2.5 text-sm sm:text-base" : "px-3 py-2 text-sm"
+        } ${triggerBg === "surface" ? "bg-surface" : "bg-page"} ${
           open
             ? "border-brand-500 ring-2 ring-brand-500/30"
             : "border-line hover:border-brand-500/70"
@@ -96,8 +103,12 @@ export function CustomSelect({
               aria-hidden="true"
             />
           )}
-          <span className="truncate font-medium">
-            {selected?.label ?? "Pilih..."}
+          <span
+            className={`truncate ${
+              selected ? "font-medium text-ink" : "font-normal text-muted"
+            }`}
+          >
+            {selected?.label ?? placeholder}
           </span>
         </span>
         <i

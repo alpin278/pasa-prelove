@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -211,6 +212,7 @@ export async function updateProfileAction(
     return { error: error.message };
   }
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/dashboard/profil");
   revalidatePath(`/penjual/${user.id}`);
   return { message: "Profil berhasil diperbarui." };

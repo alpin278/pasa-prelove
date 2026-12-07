@@ -2,22 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getListingBySlug, getSellerReviews } from "@/lib/queries";
-import { getCurrentUserAndProfile } from "@/lib/auth";
 import {
   formatRatingScore,
   formatRupiah,
   formatTanggalId,
   getEffectiveStatus,
   getRemainingDays,
+  SITE_URL,
 } from "@/lib/constants";
 import { ListingGallery } from "@/components/ListingGallery";
 import { WhatsappButton } from "@/components/WhatsappButton";
 import { StarRatingBadge } from "@/components/StarRatingBadge";
-import { RatingCodeForm } from "@/components/RatingCodeForm";
+import { DetailRatingSection } from "@/components/DetailRatingSection";
 import { SaveToCartButton } from "@/components/SaveToCartButton";
 import { HabitListingTracker } from "@/components/HabitListingTracker";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -32,16 +32,43 @@ export async function generateMetadata({
   }
 
   const cover = listing.images?.[0]?.url;
+  const pageTitle = `${listing.judul} — ${formatRupiah(listing.harga)}`;
+  const cleanDesc = listing.deskripsi.replace(/\s+/g, " ").trim();
+  const pageDesc =
+    cleanDesc.length >= 40
+      ? cleanDesc.slice(0, 158)
+      : `${listing.kondisi} di ${listing.kecamatan}, Kota Padang. ${cleanDesc}`;
+  const canonicalUrl = `${SITE_URL}/barang/${listing.slug}`;
+
   return {
-    title: `${listing.judul} — ${formatRupiah(listing.harga)} (${listing.kecamatan})`,
-    description: `${listing.kondisi} • ${listing.kecamatan}, Kota Padang. ${listing.deskripsi.slice(
-      0,
-      140
-    )}`,
+    title: pageTitle,
+    description: pageDesc,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title: listing.judul,
-      description: `${formatRupiah(listing.harga)} • ${listing.kondisi} • ${listing.kecamatan}, Padang`,
-      images: cover ? [{ url: cover }] : undefined,
+      type: "website",
+      locale: "id_ID",
+      url: canonicalUrl,
+      siteName: "Pasa Prelove",
+      title: pageTitle,
+      description: pageDesc,
+      images: cover
+        ? [{ url: cover, alt: listing.judul }]
+        : [
+            {
+              url: "/opengraph-image",
+              width: 1200,
+              height: 630,
+              alt: listing.judul,
+            },
+          ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: pageDesc,
+      images: cover ? [cover] : ["/twitter-image"],
     },
   };
 }
@@ -52,10 +79,7 @@ export default async function DetailBarangPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [listing, { user }] = await Promise.all([
-    getListingBySlug(slug),
-    getCurrentUserAndProfile(),
-  ]);
+  const listing = await getListingBySlug(slug);
 
   if (!listing) {
     notFound();
@@ -69,21 +93,38 @@ export default async function DetailBarangPage({
   );
   const remainingDays = getRemainingDays(listing.tayang_sampai);
   const isAvailable = effectiveStatus === "aktif";
-  const isOwner = user?.id === listing.seller_id;
 
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: listing.judul,
     description: listing.deskripsi,
+    url: `${SITE_URL}/barang/${listing.slug}`,
     image: (listing.images ?? []).map((img) => img.url),
+    itemCondition:
+      listing.kondisi === "Baru"
+        ? "https://schema.org/NewCondition"
+        : "https://schema.org/UsedCondition",
     offers: {
       "@type": "Offer",
+      url: `${SITE_URL}/barang/${listing.slug}`,
       price: listing.harga,
       priceCurrency: "IDR",
+      itemCondition:
+        listing.kondisi === "Baru"
+          ? "https://schema.org/NewCondition"
+          : "https://schema.org/UsedCondition",
       availability: isAvailable
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
+      ...(listing.seller
+        ? {
+            seller: {
+              "@type": "Person",
+              name: listing.seller.nama,
+            },
+          }
+        : {}),
     },
   };
 
@@ -239,16 +280,12 @@ export default async function DetailBarangPage({
           )}
 
           {/* Form Rating Pembeli saat barang sudah terjual */}
-          {effectiveStatus === "terjual" && !isOwner && (
-            <div className="bg-surface border border-line rounded-[20px] p-5 space-y-3">
-              <h2 className="font-display text-base font-bold text-ink">
-                Membeli barang ini? Beri rating penjual
-              </h2>
-              <RatingCodeForm
-                isLoggedIn={Boolean(user)}
-                nextPath={`/barang/${listing.slug}`}
-              />
-            </div>
+          {effectiveStatus === "terjual" && (
+            <DetailRatingSection
+              sellerId={listing.seller_id}
+              nextPath={`/barang/${listing.slug}`}
+              variant="listing"
+            />
           )}
 
           {/* Tips Aman COD ringkas */}

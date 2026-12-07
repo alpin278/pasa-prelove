@@ -18,6 +18,7 @@ import {
   updateListingAction,
 } from "@/app/actions/listings";
 import { CurrencyInput } from "@/components/CurrencyInput";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 interface PhotoItem {
   id: string;
@@ -350,22 +351,21 @@ export function ListingForm({
           >
             Kategori
           </label>
-          <select
+          <CustomSelect
             id="category_id"
-            required
             value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            <option value="" disabled>
-              Pilih kategori...
-            </option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.nama}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            triggerBg="surface"
+            size="md"
+            placeholder="Pilih kategori..."
+            ariaLabel="Kategori barang"
+            defaultIcon="bi-grid"
+            options={categories.map((cat) => ({
+              value: cat.id,
+              label: cat.nama,
+              icon: cat.ikon,
+            }))}
+          />
         </div>
 
         <div>
@@ -375,19 +375,20 @@ export function ListingForm({
           >
             Kecamatan (Kota Padang)
           </label>
-          <select
+          <CustomSelect
             id="kecamatan"
-            required
             value={kecamatan}
-            onChange={(e) => setKecamatan(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            {kecamatanOptions.map((kec) => (
-              <option key={kec.slug} value={kec.nama}>
-                {kec.nama}
-              </option>
-            ))}
-          </select>
+            onChange={setKecamatan}
+            triggerBg="surface"
+            size="md"
+            ariaLabel="Kecamatan di Kota Padang"
+            defaultIcon="bi-geo-alt"
+            options={kecamatanOptions.map((kec) => ({
+              value: kec.nama,
+              label: kec.nama,
+              icon: "bi-geo-alt",
+            }))}
+          />
         </div>
       </div>
 
@@ -420,19 +421,20 @@ export function ListingForm({
           >
             Kondisi Barang
           </label>
-          <select
+          <CustomSelect
             id="kondisi"
-            required
             value={kondisi}
-            onChange={(e) => setKondisi(e.target.value as Kondisi)}
-            className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            {KONDISI_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setKondisi(val as Kondisi)}
+            triggerBg="surface"
+            size="md"
+            ariaLabel="Kondisi barang"
+            defaultIcon="bi-stars"
+            options={KONDISI_OPTIONS.map((opt) => ({
+              value: opt,
+              label: opt,
+              icon: "bi-check2-circle",
+            }))}
+          />
         </div>
       </div>
 

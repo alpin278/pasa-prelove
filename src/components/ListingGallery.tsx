@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { getOptimizedStorageUrl } from "@/lib/imageTransform";
 import type { ListingImage } from "@/lib/types";
 
 export function ListingGallery({
@@ -23,16 +24,21 @@ export function ListingGallery({
 
   const activeImage = images[activeIndex] ?? images[0];
   const isFirstImage = activeIndex === 0;
+  const activeUrl = getOptimizedStorageUrl(activeImage.url, {
+    width: 1080,
+    quality: 80,
+  });
 
   return (
     <div className="space-y-3">
       <div className="relative aspect-[4/3] rounded-[20px] overflow-hidden bg-surface border border-line">
         <Image
-          key={activeImage.url}
-          src={activeImage.url}
+          key={activeUrl}
+          src={activeUrl}
           alt={`${judul} - foto ${activeIndex + 1}`}
           fill
-          sizes="(max-width: 1024px) 100vw, 58vw"
+          quality={80}
+          sizes="(max-width: 1024px) 100vw, 1080px"
           priority={isFirstImage}
           loading={isFirstImage ? undefined : "lazy"}
           className="object-contain bg-page"
@@ -54,10 +60,14 @@ export function ListingGallery({
               }`}
             >
               <Image
-                src={img.url}
+                src={getOptimizedStorageUrl(img.url, {
+                  width: 320,
+                  quality: 65,
+                })}
                 alt={`${judul} thumbnail ${idx + 1}`}
                 fill
-                sizes="(max-width: 640px) 25vw, 12vw"
+                quality={65}
+                sizes="(max-width: 640px) 24vw, 160px"
                 loading="lazy"
                 className="object-cover"
               />

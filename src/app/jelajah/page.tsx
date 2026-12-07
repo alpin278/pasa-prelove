@@ -6,16 +6,13 @@ import {
   getPublicListings,
   getPublicListingsCount,
 } from "@/lib/queries";
+import { SITE_URL } from "@/lib/constants";
 import { ListingCard } from "@/components/ListingCard";
 import { SetupNotice } from "@/components/SetupNotice";
 import { ExploreFilterForm } from "@/components/ExploreFilterForm";
 import { ExploreActiveFilters } from "@/components/ExploreActiveFilters";
 
-export const metadata: Metadata = {
-  title: "Jelajah Barang Preloved Kota Padang",
-};
-
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface JelajahSearchParams {
   q?: string;
@@ -26,6 +23,89 @@ interface JelajahSearchParams {
   kecamatan?: string;
   nego?: string;
   urutan?: string;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<JelajahSearchParams>;
+}): Promise<Metadata> {
+  const filters = await searchParams;
+  const categories = await getCategories();
+  const matchedCat = filters.kategori
+    ? categories.find((c) => c.slug === filters.kategori)
+    : null;
+
+  if (matchedCat) {
+    const title = `${matchedCat.nama} Preloved di Kota Padang`;
+    const description = `Temukan ${matchedCat.nama.toLowerCase()} bekas berkualitas di Kota Padang lewat Pasa Prelove, marketplace barang preloved Kota Padang. Cek kondisi langsung, COD aman, dan jual beli via WhatsApp.`;
+    const canonical = `${SITE_URL}/jelajah?kategori=${encodeURIComponent(
+      matchedCat.slug
+    )}`;
+
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        type: "website",
+        locale: "id_ID",
+        url: canonical,
+        siteName: "Pasa Prelove",
+        title: `${title} | Pasa Prelove`,
+        description,
+        images: [
+          {
+            url: "/opengraph-image",
+            width: 1200,
+            height: 630,
+            alt: `${title} — Pasa Prelove`,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} | Pasa Prelove`,
+        description,
+        images: ["/twitter-image"],
+      },
+    };
+  }
+
+  const title = filters.q
+    ? `Cari "${filters.q}" — Barang Preloved Kota Padang`
+    : "Jelajah Barang Preloved Kota Padang";
+  const description =
+    "Jelajahi ribuan pilihan marketplace barang preloved Kota Padang di 11 kecamatan. Saring harga, kondisi, dan lokasi lalu transaksi langsung via WhatsApp.";
+  const canonical = `${SITE_URL}/jelajah`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      url: canonical,
+      siteName: "Pasa Prelove",
+      title: `${title} | Pasa Prelove`,
+      description,
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "Jelajah Barang Preloved Kota Padang — Pasa Prelove",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Pasa Prelove`,
+      description,
+      images: ["/twitter-image"],
+    },
+  };
 }
 
 export default async function JelajahPage({
@@ -56,6 +136,10 @@ export default async function JelajahPage({
     getPublicListingsCount(filterInput),
   ]);
 
+  const matchedCat = filters.kategori
+    ? categories.find((c) => c.slug === filters.kategori)
+    : null;
+
   const hasActiveFilter = Boolean(
     filters.q ||
       filters.kategori ||
@@ -66,6 +150,12 @@ export default async function JelajahPage({
       filters.nego === "1" ||
       (filters.urutan && filters.urutan !== "terbaru")
   );
+
+  const pageHeading = matchedCat
+    ? `${matchedCat.nama} Preloved di Kota Padang`
+    : filters.q
+    ? `Hasil Pencarian "${filters.q}"`
+    : "Jelajah Barang Preloved Kota Padang";
 
   return (
     <div>
@@ -83,10 +173,10 @@ export default async function JelajahPage({
 
           {/* Hasil Grid */}
           <div className="flex-1 min-w-0 w-full space-y-3 md:space-y-4">
-            {/* Chips Filter Aktif + Hapus Semua */}
-            <ExploreActiveFilters categories={categories} filters={filters} />
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-1">
+              <h1 className="font-display text-lg sm:text-2xl font-bold text-ink leading-tight">
+                {pageHeading}
+              </h1>
               <p className="text-xs sm:text-sm text-muted">
                 Menampilkan{" "}
                 <strong className="text-ink tabular-nums">
@@ -100,6 +190,9 @@ export default async function JelajahPage({
                 {filters.kecamatan ? ` di ${filters.kecamatan}` : ""}
               </p>
             </div>
+
+            {/* Chips Filter Aktif + Hapus Semua */}
+            <ExploreActiveFilters categories={categories} filters={filters} />
 
             {listings.length === 0 ? (
               <div className="rounded-[20px] bg-surface border border-line p-10 text-center space-y-3">

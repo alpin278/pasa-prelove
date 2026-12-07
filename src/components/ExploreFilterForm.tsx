@@ -542,10 +542,10 @@ export function ExploreFilterForm({
       {/* Desktop (>= 768px): Sidebar Saringan Kiri */}
       <aside className="hidden md:block w-72 shrink-0 bg-surface border border-line rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-lg font-bold text-ink flex items-center gap-2">
+          <h2 className="font-display text-lg font-bold text-ink flex items-center gap-2">
             <i className="bi bi-sliders text-brand-700" aria-hidden="true" />
             <span>Saring Barang</span>
-          </h1>
+          </h2>
           <button
             type="button"
             onClick={handleResetAllAndNavigate}

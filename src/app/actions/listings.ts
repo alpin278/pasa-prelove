@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
@@ -141,6 +142,7 @@ export async function createListingAction(
     return { ok: false, error: `Gagal menyimpan foto: ${imagesError.message}` };
   }
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");
@@ -228,6 +230,7 @@ export async function updateListingAction(
     return { ok: false, error: `Gagal memperbarui foto: ${imgErr.message}` };
   }
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");
@@ -283,6 +286,7 @@ export async function markListingSoldAction(
   const slug = row?.slug as string | undefined;
   const code = row?.code as string | undefined;
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");
@@ -351,6 +355,7 @@ export async function renewListingAction(
     };
   }
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");
@@ -429,6 +434,7 @@ export async function deleteListingAction(
     }
   }
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath("/dashboard");

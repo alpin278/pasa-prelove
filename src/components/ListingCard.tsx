@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/constants";
+import { getOptimizedStorageUrl } from "@/lib/imageTransform";
 import type { ListingWithRelations } from "@/lib/types";
 import { StarRatingBadge } from "@/components/StarRatingBadge";
 import { SaveToCartButton } from "@/components/SaveToCartButton";
 
 export function ListingCard({ listing }: { listing: ListingWithRelations }) {
   const coverUrl = listing.images?.[0]?.url ?? null;
+  const thumbUrl = coverUrl
+    ? getOptimizedStorageUrl(coverUrl, { width: 640, quality: 70 })
+    : null;
   const sellerNama = listing.seller?.nama ?? "Penjual";
   const sellerInitial = sellerNama.slice(0, 1).toUpperCase();
 
@@ -31,12 +35,13 @@ export function ListingCard({ listing }: { listing: ListingWithRelations }) {
 
       <Link href={`/barang/${listing.slug}`} className="flex-1 flex flex-col">
         <div className="relative aspect-[4/3] bg-page overflow-hidden shrink-0">
-          {coverUrl ? (
+          {thumbUrl ? (
             <Image
-              src={coverUrl}
+              src={thumbUrl}
               alt={listing.judul}
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              quality={70}
+              sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
               loading="lazy"
               className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
             />

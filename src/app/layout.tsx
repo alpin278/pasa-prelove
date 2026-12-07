@@ -3,39 +3,62 @@ import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { WelcomeModal } from "@/components/WelcomeModal";
-import { FeedbackModal } from "@/components/FeedbackModal";
-import {
-  GlobalDonationConfirmModal,
-  QrisZoomModal,
-  SupportModal,
-} from "@/components/SupportExperience";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { getCurrentUserAndProfile } from "@/lib/auth";
+import { GlobalModals } from "@/components/GlobalModals";
 import { getDonationLeaderboard } from "@/lib/queries";
-import { isAdminRole } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
   variable: "--font-bricolage",
   display: "swap",
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
 
+const DEFAULT_TITLE =
+  "Pasa Prelove — Jual Beli Barang Bekas Berkualitas Kota Padang";
+const DEFAULT_DESCRIPTION =
+  "Pasa Prelove adalah marketplace barang preloved Kota Padang. Temukan barang bekas berkualitas di 11 kecamatan Padang, cek kondisi langsung, COD aman, dan jual beli mudah via WhatsApp.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Pasa Prelove — Jual Beli Barang Bekas Berkualitas Kota Padang",
+    default: DEFAULT_TITLE,
     template: "%s | Pasa Prelove",
   },
-  description:
-    "Platform jual beli barang preloved khusus Kota Padang. Cari barang dekat, bisa COD, dan hubungi penjual langsung lewat WhatsApp.",
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: SITE_URL,
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: SITE_URL,
+    siteName: "Pasa Prelove",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Pasa Prelove — Marketplace Barang Preloved Kota Padang",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: ["/twitter-image"],
+  },
 };
 
 export default async function RootLayout({
@@ -43,11 +66,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [{ user, profile }, leaderboard] = await Promise.all([
-    getCurrentUserAndProfile(),
-    getDonationLeaderboard(10),
-  ]);
-  const isAdminAccount = isAdminRole(profile?.role ?? profile?.peran);
+  const leaderboard = await getDonationLeaderboard(10);
 
   return (
     <html
@@ -58,15 +77,8 @@ export default async function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
-        <MobileBottomNav
-          isLoggedIn={Boolean(user)}
-          isAdmin={isAdminAccount}
-        />
-        <WelcomeModal />
-        <FeedbackModal />
-        <SupportModal leaderboard={leaderboard} />
-        <GlobalDonationConfirmModal />
-        <QrisZoomModal />
+        <MobileBottomNav />
+        <GlobalModals leaderboard={leaderboard} />
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { requireAdmin } from "@/lib/auth";
@@ -51,6 +52,7 @@ export async function adminTakedownListingAction(
     reason: reason?.trim() || `Menurunkan listing "${data.judul}" dari publik`,
   });
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath(`/barang/${data.slug}`);
@@ -94,6 +96,7 @@ export async function adminRestoreListingAction(
     reason: reason?.trim() || `Mengaktifkan kembali listing "${data.judul}"`,
   });
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath(`/barang/${data.slug}`);
@@ -152,6 +155,7 @@ export async function adminDeleteListingAction(
     reason: reason?.trim() || `Menghapus permanen listing "${deleted.judul}"`,
   });
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath(`/barang/${deleted.slug}`);
@@ -235,6 +239,7 @@ export async function adminToggleSellerActiveAction(
         : `Menonaktifkan akun "${targetProfile.nama}" beserta listing aktifnya`),
   });
 
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath(`/penjual/${targetSellerId}`);
@@ -279,6 +284,8 @@ export async function adminDeleteRatingAction(
       `Menghapus rating skor ${deleted.score}/5 pada penjual ${deleted.seller_id}`,
   });
 
+  revalidateTag(CACHE_TAGS.ratings);
+  revalidateTag(CACHE_TAGS.listings);
   revalidatePath("/");
   revalidatePath("/jelajah");
   revalidatePath(`/penjual/${deleted.seller_id}`);

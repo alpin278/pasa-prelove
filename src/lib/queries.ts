@@ -1,6 +1,5 @@
 import { unstable_cache } from "next/cache";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig, isSupabaseConfigured } from "@/lib/supabase/config";
 import { DEFAULT_CATEGORIES, KECAMATAN_PADANG } from "@/lib/constants";
 import type { UserHabitPrefs } from "@/lib/habitTracker";
@@ -13,6 +12,14 @@ import type {
   PublicProfile,
   RatingWithDetails,
 } from "@/lib/types";
+
+export const CACHE_TAGS = {
+  listings: "listings",
+  categories: "categories",
+  kecamatan: "kecamatan",
+  ratings: "ratings",
+  donations: "donations",
+} as const;
 
 export interface ExploreFilters {
   q?: string;
@@ -31,6 +38,117 @@ function getStatelessSupabase() {
   return createAnonClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+function mapEnrichedRow(raw: Record<string, unknown>): ListingWithRelations {
+  const rawImages = Array.isArray(raw.images_json)
+    ? (raw.images_json as ListingImage[])
+    : [];
+  const sortedImages = [...rawImages].sort((a, b) => a.urutan - b.urutan);
+
+  const category: Category | null = raw.category_nama
+    ? {
+        id: String(raw.category_id),
+        nama: String(raw.category_nama),
+        slug: String(raw.category_slug ?? ""),
+        ikon: String(raw.category_ikon ?? "bi-tag"),
+        urutan: Number(raw.category_urutan ?? 0),
+      }
+    : null;
+
+  const seller: PublicProfile = {
+    id: String(raw.seller_id),
+    nama: String(raw.seller_nama ?? "Penjual"),
+    kecamatan: String(raw.seller_kecamatan ?? raw.kecamatan ?? ""),
+    foto_url: (raw.seller_foto_url as string | null) ?? null,
+    dibuat_pada: String(raw.seller_dibuat_pada ?? raw.dibuat_pada),
+    avg_rating: Number(raw.seller_avg_rating ?? 0),
+    rating_count: Number(raw.seller_rating_count ?? 0),
+  };
+
+  return {
+    id: String(raw.id),
+    seller_id: String(raw.seller_id),
+    category_id: String(raw.category_id),
+    slug: String(raw.slug),
+    judul: String(raw.judul),
+    deskripsi: String(raw.deskripsi),
+    harga: Number(raw.harga),
+    bisa_nego: Boolean(raw.bisa_nego),
+    kondisi: raw.kondisi as ListingWithRelations["kondisi"],
+    kecamatan: String(raw.kecamatan),
+    status: raw.status as ListingWithRelations["status"],
+    tayang_sampai: String(raw.tayang_sampai),
+    dibuat_pada: String(raw.dibuat_pada),
+    diperbarui_pada: String(raw.diperbarui_pada),
+    category,
+    images: sortedImages,
+    seller,
+  };
+}
+
+async function attachPublicSellersFallback(
+  rawListings: Array<Record<string, unknown>>
+): Promise<ListingWithRelations[]> {
+  if (rawListings.length === 0) return [];
+
+  const supabase = getStatelessSupabase();
+  const sellerIds = Array.from(
+    new Set(rawListings.map((r) => String(r.seller_id)))
+  );
+
+  const { data: sellers } = await supabase
+    .from("public_profiles")
+    .select(
+      "id, nama, kecamatan, foto_url, dibuat_pada, avg_rating, rating_count"
+    )
+    .in("id", sellerIds);
+
+  const sellerMap = new Map<string, PublicProfile>();
+  for (const s of sellers ?? []) {
+    sellerMap.set(String(s.id), {
+      id: String(s.id),
+      nama: String(s.nama),
+      kecamatan: String(s.kecamatan),
+      foto_url: (s.foto_url as string | null) ?? null,
+      dibuat_pada: String(s.dibuat_pada),
+      avg_rating: Number(s.avg_rating ?? 0),
+      rating_count: Number(s.rating_count ?? 0),
+    });
+  }
+
+  return rawListings
+    .map((raw) => {
+      const cat = Array.isArray(raw.categories)
+        ? (raw.categories[0] as Category | undefined)
+        : (raw.categories as Category | null | undefined);
+      const imgs = Array.isArray(raw.listing_images)
+        ? (raw.listing_images as ListingImage[])
+        : [];
+      const sortedImages = [...imgs].sort((a, b) => a.urutan - b.urutan);
+      const seller = sellerMap.get(String(raw.seller_id)) ?? null;
+
+      return {
+        id: String(raw.id),
+        seller_id: String(raw.seller_id),
+        category_id: String(raw.category_id),
+        slug: String(raw.slug),
+        judul: String(raw.judul),
+        deskripsi: String(raw.deskripsi),
+        harga: Number(raw.harga),
+        bisa_nego: Boolean(raw.bisa_nego),
+        kondisi: raw.kondisi as ListingWithRelations["kondisi"],
+        kecamatan: String(raw.kecamatan),
+        status: raw.status as ListingWithRelations["status"],
+        tayang_sampai: String(raw.tayang_sampai),
+        dibuat_pada: String(raw.dibuat_pada),
+        diperbarui_pada: String(raw.diperbarui_pada),
+        category: cat ?? null,
+        images: sortedImages,
+        seller,
+      };
+    })
+    .filter((item) => item.seller !== null);
 }
 
 const fetchCategoriesCached = unstable_cache(
@@ -58,7 +176,7 @@ const fetchCategoriesCached = unstable_cache(
     return data as Category[];
   },
   ["pasa-prelove-categories-v1"],
-  { revalidate: 86400, tags: ["categories"] }
+  { revalidate: 86400, tags: [CACHE_TAGS.categories] }
 );
 
 const fetchKecamatanCached = unstable_cache(
@@ -86,7 +204,7 @@ const fetchKecamatanCached = unstable_cache(
     return data as KecamatanItem[];
   },
   ["pasa-prelove-kecamatan-v1"],
-  { revalidate: 86400, tags: ["kecamatan"] }
+  { revalidate: 86400, tags: [CACHE_TAGS.kecamatan] }
 );
 
 export async function getCategories(): Promise<Category[]> {
@@ -97,75 +215,28 @@ export async function getKecamatanList(): Promise<KecamatanItem[]> {
   return fetchKecamatanCached();
 }
 
-async function attachPublicSellers(
-  rawListings: Array<Record<string, unknown>>
-): Promise<ListingWithRelations[]> {
-  if (rawListings.length === 0) return [];
-
-  const sellerIds = Array.from(
-    new Set(rawListings.map((l) => String(l.seller_id)))
-  );
-
-  const supabase = await createClient();
-  const { data: sellers } = await supabase
-    .from("public_profiles")
-    .select("id, nama, kecamatan, foto_url, dibuat_pada, avg_rating, rating_count")
-    .in("id", sellerIds);
-
-  const sellerMap = new Map<string, PublicProfile>();
-  for (const s of (sellers ?? []) as Array<Record<string, unknown>>) {
-    sellerMap.set(String(s.id), {
-      id: String(s.id),
-      nama: String(s.nama),
-      kecamatan: String(s.kecamatan),
-      foto_url: (s.foto_url as string | null) ?? null,
-      dibuat_pada: String(s.dibuat_pada),
-      avg_rating: Number(s.avg_rating ?? 0),
-      rating_count: Number(s.rating_count ?? 0),
-    });
-  }
-
-  return rawListings
-    .map((raw) => {
-      const seller = sellerMap.get(String(raw.seller_id)) ?? null;
-      const rawImages =
-        (raw.listing_images as ListingImage[] | undefined) ?? [];
-      const sortedImages = [...rawImages].sort((a, b) => a.urutan - b.urutan);
-      const cat = Array.isArray(raw.categories)
-        ? (raw.categories[0] as Category | undefined)
-        : (raw.categories as Category | null | undefined);
-
-      return {
-        id: String(raw.id),
-        seller_id: String(raw.seller_id),
-        category_id: String(raw.category_id),
-        slug: String(raw.slug),
-        judul: String(raw.judul),
-        deskripsi: String(raw.deskripsi),
-        harga: Number(raw.harga),
-        bisa_nego: Boolean(raw.bisa_nego),
-        kondisi: raw.kondisi as ListingWithRelations["kondisi"],
-        kecamatan: String(raw.kecamatan),
-        status: raw.status as ListingWithRelations["status"],
-        tayang_sampai: String(raw.tayang_sampai),
-        dibuat_pada: String(raw.dibuat_pada),
-        diperbarui_pada: String(raw.diperbarui_pada),
-        category: cat ?? null,
-        images: sortedImages,
-        seller,
-      };
-    })
-    // Jangan tampilkan listing bila akun penjual dinonaktifkan
-    .filter((item) => item.seller !== null);
+function normalizeFiltersKey(filters: ExploreFilters): string {
+  return JSON.stringify({
+    q: filters.q?.trim() || "",
+    kategori: filters.kategori || "",
+    minHarga: filters.minHarga || "",
+    maxHarga: filters.maxHarga || "",
+    kondisi: filters.kondisi || "",
+    kecamatan: filters.kecamatan || "",
+    nego: filters.nego === "1" || filters.nego === "true" ? "1" : "",
+    urutan: filters.urutan || "terbaru",
+    limit: filters.limit ?? 24,
+  });
 }
 
-export async function getPublicListings(
-  filters: ExploreFilters = {}
+async function fetchPublicListingsUncached(
+  serializedFilters: string
 ): Promise<ListingWithRelations[]> {
   if (!isSupabaseConfigured()) {
     return [];
   }
 
+  const filters = JSON.parse(serializedFilters) as ExploreFilters;
   let categoryIdFilter: string | null = null;
   if (filters.kategori) {
     const categories = await getCategories();
@@ -176,8 +247,65 @@ export async function getPublicListings(
     categoryIdFilter = matched.id;
   }
 
-  const supabase = await createClient();
-  let query = supabase
+  const supabase = getStatelessSupabase();
+  const nowIso = new Date().toISOString();
+
+  // Jalur utama: SATU query gabungan ke view public_listings_enriched (penjual + rating + foto)
+  let enrichedQuery = supabase
+    .from("public_listings_enriched")
+    .select("*")
+    .eq("status", "aktif")
+    .gt("tayang_sampai", nowIso);
+
+  if (filters.q && filters.q.trim().length > 0) {
+    const term = filters.q.trim().replace(/[,%()]/g, " ");
+    enrichedQuery = enrichedQuery.or(
+      `judul.ilike.%${term}%,deskripsi.ilike.%${term}%`
+    );
+  }
+  if (categoryIdFilter) {
+    enrichedQuery = enrichedQuery.eq("category_id", categoryIdFilter);
+  }
+  if (filters.minHarga && !Number.isNaN(Number(filters.minHarga))) {
+    enrichedQuery = enrichedQuery.gte("harga", Number(filters.minHarga));
+  }
+  if (filters.maxHarga && !Number.isNaN(Number(filters.maxHarga))) {
+    enrichedQuery = enrichedQuery.lte("harga", Number(filters.maxHarga));
+  }
+  if (filters.kondisi) {
+    enrichedQuery = enrichedQuery.eq("kondisi", filters.kondisi);
+  }
+  if (filters.kecamatan) {
+    enrichedQuery = enrichedQuery.eq("kecamatan", filters.kecamatan);
+  }
+  if (filters.nego === "1" || filters.nego === "true") {
+    enrichedQuery = enrichedQuery.eq("bisa_nego", true);
+  }
+
+  switch (filters.urutan) {
+    case "termurah":
+      enrichedQuery = enrichedQuery.order("harga", { ascending: true });
+      break;
+    case "termahal":
+      enrichedQuery = enrichedQuery.order("harga", { ascending: false });
+      break;
+    default:
+      enrichedQuery = enrichedQuery.order("dibuat_pada", { ascending: false });
+      break;
+  }
+
+  const { data: enrichedData, error: enrichedError } = await enrichedQuery.limit(
+    filters.limit ?? 24
+  );
+
+  if (!enrichedError && enrichedData) {
+    return (enrichedData as unknown as Array<Record<string, unknown>>).map(
+      mapEnrichedRow
+    );
+  }
+
+  // Fallback otomatis bila migrasi 010_public_listings_view.sql belum dijalankan
+  let fallbackQuery = supabase
     .from("listings")
     .select(
       `
@@ -188,67 +316,76 @@ export async function getPublicListings(
     `
     )
     .eq("status", "aktif")
-    .gt("tayang_sampai", new Date().toISOString());
+    .gt("tayang_sampai", nowIso);
 
   if (filters.q && filters.q.trim().length > 0) {
     const term = filters.q.trim().replace(/[,%()]/g, " ");
-    query = query.or(`judul.ilike.%${term}%,deskripsi.ilike.%${term}%`);
+    fallbackQuery = fallbackQuery.or(
+      `judul.ilike.%${term}%,deskripsi.ilike.%${term}%`
+    );
   }
-
   if (categoryIdFilter) {
-    query = query.eq("category_id", categoryIdFilter);
+    fallbackQuery = fallbackQuery.eq("category_id", categoryIdFilter);
   }
-
   if (filters.minHarga && !Number.isNaN(Number(filters.minHarga))) {
-    query = query.gte("harga", Number(filters.minHarga));
+    fallbackQuery = fallbackQuery.gte("harga", Number(filters.minHarga));
   }
-
   if (filters.maxHarga && !Number.isNaN(Number(filters.maxHarga))) {
-    query = query.lte("harga", Number(filters.maxHarga));
+    fallbackQuery = fallbackQuery.lte("harga", Number(filters.maxHarga));
   }
-
   if (filters.kondisi) {
-    query = query.eq("kondisi", filters.kondisi);
+    fallbackQuery = fallbackQuery.eq("kondisi", filters.kondisi);
   }
-
   if (filters.kecamatan) {
-    query = query.eq("kecamatan", filters.kecamatan);
+    fallbackQuery = fallbackQuery.eq("kecamatan", filters.kecamatan);
   }
-
   if (filters.nego === "1" || filters.nego === "true") {
-    query = query.eq("bisa_nego", true);
+    fallbackQuery = fallbackQuery.eq("bisa_nego", true);
   }
 
   switch (filters.urutan) {
     case "termurah":
-      query = query.order("harga", { ascending: true });
+      fallbackQuery = fallbackQuery.order("harga", { ascending: true });
       break;
     case "termahal":
-      query = query.order("harga", { ascending: false });
+      fallbackQuery = fallbackQuery.order("harga", { ascending: false });
       break;
     default:
-      query = query.order("dibuat_pada", { ascending: false });
+      fallbackQuery = fallbackQuery.order("dibuat_pada", { ascending: false });
       break;
   }
 
-  query = query.limit(filters.limit ?? 24);
-
-  const { data } = await query;
+  const { data } = await fallbackQuery.limit(filters.limit ?? 24);
   if (!data || data.length === 0) return [];
 
-  return attachPublicSellers(data as unknown as Array<Record<string, unknown>>);
+  return attachPublicSellersFallback(
+    data as unknown as Array<Record<string, unknown>>
+  );
 }
 
-/**
- * Menghitung jumlah listing aktif yang cocok dengan saringan memakai query COUNT.
- */
-export async function getPublicListingsCount(
+const fetchPublicListingsCached = unstable_cache(
+  fetchPublicListingsUncached,
+  ["pasa-prelove-public-listings-v2"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.listings, CACHE_TAGS.categories, CACHE_TAGS.ratings],
+  }
+);
+
+export async function getPublicListings(
   filters: ExploreFilters = {}
+): Promise<ListingWithRelations[]> {
+  return fetchPublicListingsCached(normalizeFiltersKey(filters));
+}
+
+async function fetchPublicListingsCountUncached(
+  serializedFilters: string
 ): Promise<number> {
   if (!isSupabaseConfigured()) {
     return 0;
   }
 
+  const filters = JSON.parse(serializedFilters) as ExploreFilters;
   let categoryIdFilter: string | null = null;
   if (filters.kategori) {
     const categories = await getCategories();
@@ -259,7 +396,7 @@ export async function getPublicListingsCount(
     categoryIdFilter = matched.id;
   }
 
-  const supabase = await createClient();
+  const supabase = getStatelessSupabase();
   let query = supabase
     .from("listings")
     .select("id", { count: "exact", head: true })
@@ -270,27 +407,21 @@ export async function getPublicListingsCount(
     const term = filters.q.trim().replace(/[,%()]/g, " ");
     query = query.or(`judul.ilike.%${term}%,deskripsi.ilike.%${term}%`);
   }
-
   if (categoryIdFilter) {
     query = query.eq("category_id", categoryIdFilter);
   }
-
   if (filters.minHarga && !Number.isNaN(Number(filters.minHarga))) {
     query = query.gte("harga", Number(filters.minHarga));
   }
-
   if (filters.maxHarga && !Number.isNaN(Number(filters.maxHarga))) {
     query = query.lte("harga", Number(filters.maxHarga));
   }
-
   if (filters.kondisi) {
     query = query.eq("kondisi", filters.kondisi);
   }
-
   if (filters.kecamatan) {
     query = query.eq("kecamatan", filters.kecamatan);
   }
-
   if (filters.nego === "1" || filters.nego === "true") {
     query = query.eq("bisa_nego", true);
   }
@@ -299,18 +430,41 @@ export async function getPublicListingsCount(
   return count ?? 0;
 }
 
-/**
- * Mengambil detail publik satu listing berdasarkan slug.
- * Listing dengan status 'diturunkan' selalu disembunyikan dari halaman detail publik.
- */
-export async function getListingBySlug(
+const fetchPublicListingsCountCached = unstable_cache(
+  fetchPublicListingsCountUncached,
+  ["pasa-prelove-public-listings-count-v2"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.listings, CACHE_TAGS.categories],
+  }
+);
+
+export async function getPublicListingsCount(
+  filters: ExploreFilters = {}
+): Promise<number> {
+  return fetchPublicListingsCountCached(normalizeFiltersKey(filters));
+}
+
+async function fetchListingBySlugUncached(
   slug: string
 ): Promise<ListingWithRelations | null> {
   if (!isSupabaseConfigured()) {
     return null;
   }
 
-  const supabase = await createClient();
+  const supabase = getStatelessSupabase();
+
+  const { data: enrichedRow, error: enrichedErr } = await supabase
+    .from("public_listings_enriched")
+    .select("*")
+    .eq("slug", slug)
+    .in("status", ["aktif", "terjual"])
+    .single();
+
+  if (!enrichedErr && enrichedRow) {
+    return mapEnrichedRow(enrichedRow as unknown as Record<string, unknown>);
+  }
+
   const { data } = await supabase
     .from("listings")
     .select(
@@ -327,13 +481,28 @@ export async function getListingBySlug(
 
   if (!data) return null;
 
-  const list = await attachPublicSellers([
+  const list = await attachPublicSellersFallback([
     data as unknown as Record<string, unknown>,
   ]);
   return list[0] ?? null;
 }
 
-export async function getSellerPublicData(sellerId: string): Promise<{
+const fetchListingBySlugCached = unstable_cache(
+  fetchListingBySlugUncached,
+  ["pasa-prelove-listing-by-slug-v2"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.listings, CACHE_TAGS.ratings],
+  }
+);
+
+export async function getListingBySlug(
+  slug: string
+): Promise<ListingWithRelations | null> {
+  return fetchListingBySlugCached(slug);
+}
+
+async function fetchSellerPublicDataUncached(sellerId: string): Promise<{
   seller: PublicProfile | null;
   activeListings: ListingWithRelations[];
   soldCount: number;
@@ -343,20 +512,55 @@ export async function getSellerPublicData(sellerId: string): Promise<{
     return { seller: null, activeListings: [], soldCount: 0, reviews: [] };
   }
 
-  const supabase = await createClient();
+  const supabase = getStatelessSupabase();
+  const nowIso = new Date().toISOString();
 
   const [
     { data: seller },
-    { data: activeRaw },
+    enrichedRes,
     { count: soldCount },
     { data: rawRatings },
   ] = await Promise.all([
     supabase
       .from("public_profiles")
-      .select("id, nama, kecamatan, foto_url, dibuat_pada, avg_rating, rating_count")
+      .select(
+        "id, nama, kecamatan, foto_url, dibuat_pada, avg_rating, rating_count"
+      )
       .eq("id", sellerId)
       .single(),
     supabase
+      .from("public_listings_enriched")
+      .select("*")
+      .eq("seller_id", sellerId)
+      .eq("status", "aktif")
+      .gt("tayang_sampai", nowIso)
+      .order("dibuat_pada", { ascending: false }),
+    supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("seller_id", sellerId)
+      .eq("status", "terjual"),
+    supabase
+      .from("ratings")
+      .select(
+        "id, listing_id, seller_id, rater_id, score, komentar, created_at, listings(judul, slug)"
+      )
+      .eq("seller_id", sellerId)
+      .order("created_at", { ascending: false })
+      .limit(30),
+  ]);
+
+  if (!seller) {
+    return { seller: null, activeListings: [], soldCount: 0, reviews: [] };
+  }
+
+  let activeListings: ListingWithRelations[] = [];
+  if (!enrichedRes.error && enrichedRes.data) {
+    activeListings = (
+      enrichedRes.data as unknown as Array<Record<string, unknown>>
+    ).map(mapEnrichedRow);
+  } else {
+    const { data: activeRaw } = await supabase
       .from("listings")
       .select(
         `
@@ -368,28 +572,13 @@ export async function getSellerPublicData(sellerId: string): Promise<{
       )
       .eq("seller_id", sellerId)
       .eq("status", "aktif")
-      .gt("tayang_sampai", new Date().toISOString())
-      .order("dibuat_pada", { ascending: false }),
-    supabase
-      .from("listings")
-      .select("id", { count: "exact", head: true })
-      .eq("seller_id", sellerId)
-      .eq("status", "terjual"),
-    supabase
-      .from("ratings")
-      .select("id, listing_id, seller_id, rater_id, score, komentar, created_at, listings(judul, slug)")
-      .eq("seller_id", sellerId)
-      .order("created_at", { ascending: false })
-      .limit(30),
-  ]);
+      .gt("tayang_sampai", nowIso)
+      .order("dibuat_pada", { ascending: false });
 
-  if (!seller) {
-    return { seller: null, activeListings: [], soldCount: 0, reviews: [] };
+    activeListings = await attachPublicSellersFallback(
+      (activeRaw ?? []) as unknown as Array<Record<string, unknown>>
+    );
   }
-
-  const activeListings = await attachPublicSellers(
-    (activeRaw ?? []) as unknown as Array<Record<string, unknown>>
-  );
 
   const raterIds = Array.from(
     new Set((rawRatings ?? []).map((r) => String(r.rater_id)))
@@ -444,15 +633,28 @@ export async function getSellerPublicData(sellerId: string): Promise<{
   };
 }
 
-export async function getSellerReviews(
+const fetchSellerPublicDataCached = unstable_cache(
+  fetchSellerPublicDataUncached,
+  ["pasa-prelove-seller-public-v2"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.listings, CACHE_TAGS.ratings],
+  }
+);
+
+export async function getSellerPublicData(sellerId: string) {
+  return fetchSellerPublicDataCached(sellerId);
+}
+
+async function fetchSellerReviewsUncached(
   sellerId: string,
-  limit = 6
+  limit: number
 ): Promise<RatingWithDetails[]> {
   if (!isSupabaseConfigured()) {
     return [];
   }
 
-  const supabase = await createClient();
+  const supabase = getStatelessSupabase();
   const { data: rawRatings } = await supabase
     .from("ratings")
     .select(
@@ -500,36 +702,60 @@ export async function getSellerReviews(
   });
 }
 
-export async function getDonationLeaderboard(
-  limit = 10
-): Promise<LeaderboardEntry[]> {
-  if (!isSupabaseConfigured()) {
-    return [];
+const fetchSellerReviewsCached = unstable_cache(
+  fetchSellerReviewsUncached,
+  ["pasa-prelove-seller-reviews-v2"],
+  {
+    revalidate: 60,
+    tags: [CACHE_TAGS.ratings],
   }
+);
 
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc("get_donation_leaderboard", {
-      p_limit: limit,
-    });
+export async function getSellerReviews(
+  sellerId: string,
+  limit = 6
+): Promise<RatingWithDetails[]> {
+  return fetchSellerReviewsCached(sellerId, limit);
+}
 
-    if (error || !Array.isArray(data)) {
+const fetchDonationLeaderboardCached = unstable_cache(
+  async (limit: number): Promise<LeaderboardEntry[]> => {
+    if (!isSupabaseConfigured()) {
       return [];
     }
 
-    return data.map((row: Record<string, unknown>, index: number) => ({
-      rank: Number(row.rank ?? index + 1),
-      display_name: String(row.display_name ?? "Anonim"),
-      total_amount: Number(row.total_amount ?? 0),
-      latest_message:
-        row.latest_message !== null && row.latest_message !== undefined
-          ? String(row.latest_message)
-          : null,
-      donation_count: Number(row.donation_count ?? 1),
-    }));
-  } catch {
-    return [];
-  }
+    try {
+      const supabase = getStatelessSupabase();
+      const { data, error } = await supabase.rpc("get_donation_leaderboard", {
+        p_limit: limit,
+      });
+
+      if (error || !Array.isArray(data)) {
+        return [];
+      }
+
+      return data.map((row: Record<string, unknown>, index: number) => ({
+        rank: Number(row.rank ?? index + 1),
+        display_name: String(row.display_name ?? "Anonim"),
+        total_amount: Number(row.total_amount ?? 0),
+        latest_message:
+          row.latest_message !== null && row.latest_message !== undefined
+            ? String(row.latest_message)
+            : null,
+        donation_count: Number(row.donation_count ?? 1),
+      }));
+    } catch {
+      return [];
+    }
+  },
+  ["pasa-prelove-donation-leaderboard-v2"],
+  { revalidate: 60, tags: [CACHE_TAGS.donations] }
+);
+
+export async function getDonationLeaderboard(
+  limit = 10
+): Promise<LeaderboardEntry[]> {
+  return fetchDonationLeaderboardCached(limit);
 }
 
 export type HomeFeedTab =
@@ -538,30 +764,38 @@ export type HomeFeedTab =
   | "top-seller"
   | "naik-daun";
 
-interface HomeFeedSignalRow {
+export interface HomeFeedSignalRow {
   listing_id: string;
   seller_id: string;
   recent_wa_clicks: number;
   seller_sold_count: number;
 }
 
-async function getHomeFeedSignals(): Promise<HomeFeedSignalRow[]> {
-  if (!isSupabaseConfigured()) return [];
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc("get_home_feed_signals");
-    if (error || !Array.isArray(data)) {
+const fetchHomeFeedSignalsCached = unstable_cache(
+  async (): Promise<HomeFeedSignalRow[]> => {
+    if (!isSupabaseConfigured()) return [];
+    try {
+      const supabase = getStatelessSupabase();
+      const { data, error } = await supabase.rpc("get_home_feed_signals");
+      if (error || !Array.isArray(data)) {
+        return [];
+      }
+      return data.map((row: Record<string, unknown>) => ({
+        listing_id: String(row.listing_id ?? ""),
+        seller_id: String(row.seller_id ?? ""),
+        recent_wa_clicks: Number(row.recent_wa_clicks ?? 0),
+        seller_sold_count: Number(row.seller_sold_count ?? 0),
+      }));
+    } catch {
       return [];
     }
-    return data.map((row: Record<string, unknown>) => ({
-      listing_id: String(row.listing_id ?? ""),
-      seller_id: String(row.seller_id ?? ""),
-      recent_wa_clicks: Number(row.recent_wa_clicks ?? 0),
-      seller_sold_count: Number(row.seller_sold_count ?? 0),
-    }));
-  } catch {
-    return [];
-  }
+  },
+  ["pasa-prelove-home-feed-signals-v1"],
+  { revalidate: 60, tags: [CACHE_TAGS.listings, CACHE_TAGS.ratings] }
+);
+
+export async function getHomeFeedSignals(): Promise<HomeFeedSignalRow[]> {
+  return fetchHomeFeedSignalsCached();
 }
 
 function applySellerDiversityCap(
@@ -586,13 +820,6 @@ function applySellerDiversityCap(
   return [...primary, ...overflow].slice(0, limit);
 }
 
-/**
- * Mengambil feed Beranda sesuai tab pintar:
- * - rekomendasi: gabungan kebiasaan pencarian/klik pengguna (cookie pasa-prefs) + kualitas & kesegaran
- * - terbaru: urut waktu unggah terbaru
- * - top-seller: prioritas penjual dengan rating Bayesian tertinggi, jumlah ulasan, & barang terjual
- * - naik-daun: momentum 14 hari terakhir (klik WA terbaru + penjual baru/aktif yang mulai ramai)
- */
 export async function getHomeFeedListings(options: {
   tab: HomeFeedTab;
   kategori?: string;
@@ -615,7 +842,7 @@ export async function getHomeFeedListings(options: {
       urutan: "terbaru",
       limit: 60,
     }),
-    getHomeFeedSignals(),
+    fetchHomeFeedSignalsCached(),
   ]);
 
   if (candidates.length === 0) return [];
@@ -659,7 +886,6 @@ export async function getHomeFeedListings(options: {
     let score = 0;
 
     if (options.tab === "rekomendasi") {
-      // 1. Sinyal kebiasaan pengguna (kategori, kata kunci, kecamatan)
       const catSlug = item.category?.slug ?? "";
       const catHabit = habits.cats[catSlug] ?? 0;
       score += Math.min(catHabit * 12, 60);
@@ -676,7 +902,6 @@ export async function getHomeFeedListings(options: {
         score += Math.min(matchedTerms * 22, 44);
       }
 
-      // 2. Sinyal kualitas global & kesegaran
       if (ratingCount > 0) {
         score += avgRating * Math.min(ratingCount, 6) * 2.5;
       }
@@ -696,10 +921,8 @@ export async function getHomeFeedListings(options: {
       score += Math.min(ratingCount, 20) * 2.5;
       score += Math.min(soldCount, 20) * 3;
       score += Math.min(sellerWa, 15) * 1.2;
-      // Tie-breaker halus untuk barang yang lebih baru
       score += Math.max(0, 10 - listingAgeDays * 0.3);
     } else {
-      // tab === "naik-daun" (Seller Naik Daun / Trending 14 hari terakhir)
       score += Math.min(listingWa, 20) * 10;
       score += Math.min(sellerWa, 30) * 4;
 

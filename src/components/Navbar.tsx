@@ -1,19 +1,19 @@
+"use client";
+
 import Link from "next/link";
-import { getCurrentUserAndProfile } from "@/lib/auth";
-import { isAdminRole } from "@/lib/constants";
+import { useClientAuth } from "@/lib/useClientAuth";
 import { logoutAction } from "@/app/actions/auth";
 import { SupportNavButton } from "@/components/SupportNavButton";
 
-export async function Navbar() {
-  const { user, profile } = await getCurrentUserAndProfile();
-  const isAdminAccount = isAdminRole(profile?.role ?? profile?.peran);
+export function Navbar() {
+  const { isLoggedIn, nama, role, isAdmin } = useClientAuth();
 
   return (
     <header className="border-b border-line bg-surface sticky top-0 z-30">
       <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-6 min-w-0">
           <Link
-            href={isAdminAccount ? "/admin" : "/"}
+            href={isAdmin ? "/admin" : "/"}
             className="font-display text-[15px] sm:text-lg md:text-xl font-extrabold tracking-tight text-brand-700 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0"
           >
             <span className="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-[9px] sm:rounded-[10px] bg-brand-600 text-white text-xs sm:text-sm shrink-0">
@@ -35,7 +35,7 @@ export async function Navbar() {
             >
               Jelajah
             </Link>
-            {!isAdminAccount && (
+            {!isAdmin && (
               <Link
                 href="/rating"
                 className="text-ink hover:text-brand-700 transition-opacity duration-150"
@@ -43,7 +43,7 @@ export async function Navbar() {
                 Beri Rating
               </Link>
             )}
-            {user && !isAdminAccount && (
+            {isLoggedIn && !isAdmin && (
               <Link
                 href="/dashboard"
                 className="text-ink hover:text-brand-700 transition-opacity duration-150"
@@ -51,7 +51,7 @@ export async function Navbar() {
                 Dashboard Penjual
               </Link>
             )}
-            {user && isAdminAccount && (
+            {isLoggedIn && isAdmin && (
               <Link
                 href="/admin"
                 className="text-brand-700 font-semibold hover:opacity-80 transition-opacity duration-150"
@@ -63,7 +63,7 @@ export async function Navbar() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {!isAdminAccount && (
+          {!isAdmin && (
             <Link
               href="/jelajah"
               className="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[12px] border border-line text-ink shrink-0"
@@ -76,8 +76,8 @@ export async function Navbar() {
           {/* Tombol Dukung selalu terlihat di header sticky (sebelum Masuk / Profil) */}
           <SupportNavButton />
 
-          {user ? (
-            isAdminAccount ? (
+          {isLoggedIn ? (
+            isAdmin ? (
               <>
                 <Link
                   href="/admin"
@@ -86,9 +86,7 @@ export async function Navbar() {
                   <i className="bi bi-shield-lock-fill" aria-hidden="true" />
                   <span className="sm:hidden">Admin</span>
                   <span className="hidden sm:inline">
-                    {profile?.role === "super_admin"
-                      ? "Super Admin"
-                      : "Panel Admin"}
+                    {role === "super_admin" ? "Super Admin" : "Panel Admin"}
                   </span>
                 </Link>
                 <form action={logoutAction}>
@@ -117,7 +115,7 @@ export async function Navbar() {
                 >
                   <i className="bi bi-person" aria-hidden="true" />
                   <span className="max-w-[52px] sm:max-w-[80px] md:max-w-none truncate">
-                    {profile?.nama ?? "Akun"}
+                    {nama ?? "Akun"}
                   </span>
                 </Link>
                 <form action={logoutAction}>

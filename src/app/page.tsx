@@ -1,82 +1,169 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import {
   getCategories,
-  getHomeFeedListings,
-  type HomeFeedTab,
+  getHomeFeedSignals,
+  getPublicListings,
 } from "@/lib/queries";
-import { getMobileCategoryLabel } from "@/lib/constants";
-import {
-  HABIT_COOKIE_NAME,
-  hasRecordedHabits,
-  parseHabitCookie,
-} from "@/lib/habitTracker";
-import { ListingCard } from "@/components/ListingCard";
+import { getMobileCategoryLabel, SITE_URL } from "@/lib/constants";
 import { SetupNotice } from "@/components/SetupNotice";
 import { HomeSearchForm } from "@/components/HomeSearchForm";
-import { HomeMobileCategorySelect } from "@/components/HomeMobileCategorySelect";
-import { HomeFeedTabs } from "@/components/HomeFeedTabs";
+import { HomeFeedClientSection } from "@/components/HomeFeedClientSection";
 import { FeedbackBannerSection } from "@/components/FeedbackModal";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
-const VALID_FEEDS: HomeFeedTab[] = [
-  "rekomendasi",
-  "terbaru",
-  "top-seller",
-  "naik-daun",
-];
+function HomeCategoriesSkeleton() {
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6 animate-pulse">
+      <div className="flex items-center justify-between mb-3 md:mb-4">
+        <div className="h-6 w-24 rounded bg-line" />
+        <div className="h-4 w-20 rounded bg-line/70" />
+      </div>
+      <div className="grid grid-cols-4 gap-2 md:gap-3">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="h-[74px] md:h-[66px] rounded-[14px] md:rounded-[16px] bg-surface border border-line"
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 
-const FEED_TITLES: Record<HomeFeedTab, { mobile: string; desktop: string }> = {
-  rekomendasi: {
-    mobile: "Pilihan untuk Anda",
-    desktop: "Rekomendasi untuk Anda di Kota Padang",
-  },
-  terbaru: {
-    mobile: "Barang Terbaru",
-    desktop: "Barang Terbaru di Kota Padang",
-  },
-  "top-seller": {
-    mobile: "Pilihan Top Seller",
-    desktop: "Barang dari Top Seller Kota Padang",
-  },
-  "naik-daun": {
-    mobile: "Sedang Naik Daun",
-    desktop: "Seller & Barang Naik Daun di Padang",
-  },
-};
+function HomeFeedSkeleton() {
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6 animate-pulse space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="h-6 w-44 rounded bg-line" />
+        <div className="h-4 w-20 rounded bg-line/70" />
+      </div>
+      <div className="flex gap-1.5">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <div key={idx} className="h-8 w-24 rounded-full bg-line/70" />
+        ))}
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="rounded-[16px] bg-surface border border-line overflow-hidden"
+          >
+            <div className="aspect-[4/3] bg-line/60" />
+            <div className="p-3 space-y-2">
+              <div className="h-5 w-24 rounded bg-line" />
+              <div className="h-4 w-full rounded bg-line/70" />
+              <div className="h-3 w-2/3 rounded bg-line/60" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
-export default async function BerandaPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ kategori?: string; feed?: string }>;
-}) {
-  const params = await searchParams;
-  const selectedKategori = params.kategori ?? "";
-  const selectedFeed: HomeFeedTab = VALID_FEEDS.includes(
-    params.feed as HomeFeedTab
-  )
-    ? (params.feed as HomeFeedTab)
-    : "rekomendasi";
+async function HomeCategoriesSection() {
+  const categories = await getCategories();
 
-  const cookieStore = await cookies();
-  const habitPrefs = parseHabitCookie(cookieStore.get(HABIT_COOKIE_NAME)?.value);
-  const hasPersonalHabits = hasRecordedHabits(habitPrefs);
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
+      <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
+        <h2 className="font-display text-base md:text-xl font-bold text-ink whitespace-nowrap">
+          Kategori
+        </h2>
+        <Link
+          href="/jelajah"
+          className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
+        >
+          Lihat semua
+        </Link>
+      </div>
 
-  const [categories, feedListings] = await Promise.all([
+      <div className="grid grid-cols-4 gap-2 md:gap-3">
+        {categories.map((cat) => (
+          <Link
+            key={cat.slug}
+            href={`/jelajah?kategori=${encodeURIComponent(cat.slug)}`}
+            className="min-h-[44px] flex flex-col md:flex-row items-center justify-center md:justify-start gap-1.5 md:gap-3 py-2 px-1 md:p-3.5 rounded-[14px] md:rounded-[16px] bg-surface border border-line hover:border-brand-500 text-center md:text-left transition-transform duration-200 hover:-translate-y-0.5"
+          >
+            <span className="w-9 h-9 md:w-10 md:h-10 rounded-[10px] md:rounded-[12px] bg-pastel-teal text-brand-700 flex items-center justify-center shrink-0">
+              <i
+                className={`bi ${cat.ikon} text-base md:text-lg`}
+                aria-hidden="true"
+              />
+            </span>
+            <span className="md:hidden text-[11px] leading-tight font-semibold text-ink whitespace-nowrap">
+              {getMobileCategoryLabel(cat.slug, cat.nama)}
+            </span>
+            <span className="hidden md:block md:line-clamp-2 text-sm font-semibold text-ink">
+              {cat.nama}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function HomeFeedSection() {
+  const [categories, listingsPool, signals] = await Promise.all([
     getCategories(),
-    getHomeFeedListings({
-      tab: selectedFeed,
-      kategori: selectedKategori || undefined,
-      habits: habitPrefs,
-      limit: 12,
-    }),
+    getPublicListings({ urutan: "terbaru", limit: 48 }),
+    getHomeFeedSignals(),
   ]);
 
-  const title = FEED_TITLES[selectedFeed];
+  return (
+    <Suspense fallback={<HomeFeedSkeleton />}>
+      <HomeFeedClientSection
+        categories={categories}
+        listingsPool={listingsPool}
+        signals={signals}
+      />
+    </Suspense>
+  );
+}
+
+export default async function BerandaPage() {
+  const categories = await getCategories();
+
+  const homeJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Pasa Prelove",
+        url: SITE_URL,
+        description:
+          "Pasa Prelove adalah marketplace barang preloved di Kota Padang. Jual beli barang bekas berkualitas langsung via WhatsApp dan COD.",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/jelajah?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "Organization",
+        name: "Pasa Prelove",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+        areaServed: {
+          "@type": "City",
+          name: "Kota Padang",
+        },
+      },
+    ],
+  };
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+      />
       <SetupNotice />
 
       {/* Pencarian & Ringkasan Beranda */}
@@ -84,16 +171,23 @@ export default async function BerandaPage({
         <div className="rounded-[20px] md:rounded-[24px] bg-gradient-to-r from-brand-from to-brand-to p-4 md:p-10 text-white space-y-3 md:space-y-5">
           <div className="max-w-2xl space-y-1 md:space-y-2">
             <p className="hidden md:block text-xs uppercase tracking-widest font-semibold text-white/90">
-              Pasar Preloved Khusus Kota Padang
+              Pasa Prelove • Marketplace Barang Preloved di Kota Padang
             </p>
             <h1 className="font-display text-xl sm:text-2xl md:text-4xl font-extrabold leading-tight">
-              <span className="md:hidden">Preloved Kota Padang</span>
+              <span className="md:hidden">
+                Pasa Prelove — Barang Preloved di Kota Padang
+              </span>
               <span className="hidden md:inline">
-                Temukan Barang Bekas Berkualitas di Dekat Anda
+                Temukan Barang Preloved di Kota Padang dengan Mudah
               </span>
             </h1>
-            <p className="hidden md:block text-sm sm:text-base text-white/90">
-              Semua barang berada di 11 kecamatan Kota Padang. Bisa cek langsung, COD aman, dan chat penjual lewat WhatsApp tanpa biaya langganan.
+            <p className="text-xs sm:text-sm md:text-base text-white/90">
+              <span className="md:hidden">
+                Jual beli barang preloved di Kota Padang lewat COD aman dan chat WhatsApp langsung.
+              </span>
+              <span className="hidden md:inline">
+                Pasa Prelove menghubungkan penjual dan pembeli barang preloved di Kota Padang pada 11 kecamatan. Cek langsung, COD aman, dan chat penjual lewat WhatsApp tanpa biaya admin.
+              </span>
             </p>
           </div>
 
@@ -101,93 +195,14 @@ export default async function BerandaPage({
         </div>
       </section>
 
-      {/* Kategori: 4 kolom x 2 baris label 1 kata di mobile, tetap kartu baris di desktop */}
-      <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
-        <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
-          <h2 className="font-display text-base md:text-xl font-bold text-ink whitespace-nowrap">
-            Kategori
-          </h2>
-          <Link
-            href="/jelajah"
-            className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-          >
-            Lihat semua
-          </Link>
-        </div>
+      {/* Streaming per section dengan Suspense + skeleton masing-masing */}
+      <Suspense fallback={<HomeCategoriesSkeleton />}>
+        <HomeCategoriesSection />
+      </Suspense>
 
-        <div className="grid grid-cols-4 gap-2 md:gap-3">
-          {categories.map((cat) => (
-            <Link
-              key={cat.slug}
-              href={`/jelajah?kategori=${encodeURIComponent(cat.slug)}`}
-              className="min-h-[44px] flex flex-col md:flex-row items-center justify-center md:justify-start gap-1.5 md:gap-3 py-2 px-1 md:p-3.5 rounded-[14px] md:rounded-[16px] bg-surface border border-line hover:border-brand-500 text-center md:text-left transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <span className="w-9 h-9 md:w-10 md:h-10 rounded-[10px] md:rounded-[12px] bg-pastel-teal text-brand-700 flex items-center justify-center shrink-0">
-                <i className={`bi ${cat.ikon} text-base md:text-lg`} aria-hidden="true" />
-              </span>
-              <span className="md:hidden text-[11px] leading-tight font-semibold text-ink whitespace-nowrap">
-                {getMobileCategoryLabel(cat.slug, cat.nama)}
-              </span>
-              <span className="hidden md:block md:line-clamp-2 text-sm font-semibold text-ink">
-                {cat.nama}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Feed Pintar Beranda: Kategori + Filter Rekomendasi / Terbaru / Top Seller / Naik Daun */}
-      <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
-        <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
-          <h2 className="font-display text-base md:text-xl font-bold text-ink whitespace-nowrap truncate">
-            <span className="md:hidden">{title.mobile}</span>
-            <span className="hidden md:inline">{title.desktop}</span>
-          </h2>
-          <Link
-            href="/jelajah"
-            className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-          >
-            Lihat semua
-          </Link>
-        </div>
-
-        <HomeMobileCategorySelect
-          categories={categories}
-          selectedSlug={selectedKategori}
-          selectedFeed={selectedFeed}
-        />
-
-        <HomeFeedTabs
-          selectedFeed={selectedFeed}
-          selectedKategori={selectedKategori}
-          hasPersonalHabits={hasPersonalHabits}
-        />
-
-        {feedListings.length === 0 ? (
-          <div className="rounded-[20px] bg-surface border border-line p-8 md:p-10 text-center space-y-3">
-            <i
-              className="bi bi-box-seam text-4xl text-muted block"
-              aria-hidden="true"
-            />
-            <p className="text-sm text-muted">
-              Belum ada barang aktif yang cocok pada kategori ini.
-            </p>
-            <Link
-              href="/dashboard/tambah"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-brand-600 text-white text-sm font-semibold"
-            >
-              <i className="bi bi-plus-circle" aria-hidden="true" />
-              <span>Posting Barang Pertama</span>
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {feedListings.map((item) => (
-              <ListingCard key={item.id} listing={item} />
-            ))}
-          </div>
-        )}
-      </section>
+      <Suspense fallback={<HomeFeedSkeleton />}>
+        <HomeFeedSection />
+      </Suspense>
 
       {/* Ajakan Jadi Penjual */}
       <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">

@@ -76,6 +76,9 @@ export const TARGET_IMAGE_MAX_BYTES = 300 * 1024; // 300 KB
 export const LISTING_ACTIVE_DAYS = 30;
 export const WELCOME_STORAGE_KEY = "pasa-welcome-seen";
 
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://alfiin.my.id";
+
 export const SUPPORT_LINKS = {
   saweria: "https://saweria.co/alfinfebrian",
   sociabuzz: "https://sociabuzz.com/apinbian",

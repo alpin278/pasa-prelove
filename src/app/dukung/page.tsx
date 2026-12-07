@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import { getDonationLeaderboard } from "@/lib/queries";
 import { SupportExperience } from "@/components/SupportExperience";
 
+import { SITE_URL } from "@/lib/constants";
+
 export const metadata: Metadata = {
-  title: "Dukung Admin — Pasa Prelove",
+  title: "Dukung Admin",
   description:
-    "Dukung biaya server dan pengembangan Pasa Prelove Kota Padang melalui Saweria, Sociabuzz, atau QRIS, serta lihat Papan Dukungan.",
+    "Dukung biaya server dan pengembangan Pasa Prelove, marketplace barang preloved Kota Padang, melalui Saweria, Sociabuzz, atau QRIS serta lihat Papan Dukungan.",
+  alternates: {
+    canonical: `${SITE_URL}/dukung`,
+  },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function DukungPage() {
   const leaderboard = await getDonationLeaderboard(10);

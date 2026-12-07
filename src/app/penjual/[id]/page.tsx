@@ -3,12 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSellerPublicData } from "@/lib/queries";
-import { getCurrentUserAndProfile } from "@/lib/auth";
 import { formatRatingScore, formatTanggalId } from "@/lib/constants";
 import { ListingCard } from "@/components/ListingCard";
-import { RatingCodeForm } from "@/components/RatingCodeForm";
+import { DetailRatingSection } from "@/components/DetailRatingSection";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -32,14 +31,12 @@ export default async function ProfilPublikPenjualPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [{ seller, activeListings, soldCount, reviews }, { user }] =
-    await Promise.all([getSellerPublicData(id), getCurrentUserAndProfile()]);
+  const { seller, activeListings, soldCount, reviews } =
+    await getSellerPublicData(id);
 
   if (!seller) {
     notFound();
   }
-
-  const isOwnProfile = user?.id === seller.id;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
@@ -194,25 +191,11 @@ export default async function ProfilPublikPenjualPage({
           )}
         </section>
 
-        <section className="lg:col-span-5 bg-surface border border-line rounded-[20px] p-6 space-y-3">
-          <h2 className="font-display text-lg font-bold text-ink">
-            Beri Rating Transaksi
-          </h2>
-          {isOwnProfile ? (
-            <p className="text-sm text-muted">
-              Ini adalah profil Anda sendiri. Penjual tidak dapat memberi rating untuk dirinya sendiri. Bagikan kode transaksi dari{" "}
-              <Link href="/dashboard" className="text-brand-700 font-semibold hover:underline">
-                Dashboard Penjual
-              </Link>{" "}
-              kepada pembeli Anda.
-            </p>
-          ) : (
-            <RatingCodeForm
-              isLoggedIn={Boolean(user)}
-              nextPath={`/penjual/${seller.id}`}
-            />
-          )}
-        </section>
+        <DetailRatingSection
+          sellerId={seller.id}
+          nextPath={`/penjual/${seller.id}`}
+          variant="seller"
+        />
       </div>
     </div>
   );
