@@ -13,7 +13,12 @@ export const metadata: Metadata = {
 export default async function MasukPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; confirmed?: string; authError?: string }>;
+  searchParams: Promise<{
+    next?: string;
+    confirmed?: string;
+    authError?: string;
+    email?: string;
+  }>;
 }) {
   const [{ user, profile }, params] = await Promise.all([
     getCurrentUserAndProfile(),
@@ -49,6 +54,7 @@ export default async function MasukPage({
           nextPath={nextPath}
           confirmed={params.confirmed === "1"}
           authError={params.authError}
+          initialEmail={params.email ?? ""}
         />
       </div>
     </div>

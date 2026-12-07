@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -8,11 +8,13 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { refreshClientAuthState } from "@/lib/useClientAuth";
 import { isAdminRole } from "@/lib/constants";
 import { Spinner } from "@/components/ui/Spinner";
+import { PENDING_SIGNUP_STORAGE_KEY } from "@/components/auth/RegisterForm";
 
 interface LoginFormProps {
   nextPath: string;
   confirmed?: boolean;
   authError?: string;
+  initialEmail?: string;
 }
 
 function mapLoginError(raw: string): string {
@@ -33,11 +35,30 @@ export function LoginForm({
   nextPath,
   confirmed = false,
   authError,
+  initialEmail = "",
 }: LoginFormProps) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (initialEmail) {
+      setEmail(initialEmail);
+      return;
+    }
+    if (confirmed) {
+      try {
+        const raw = window.sessionStorage.getItem(PENDING_SIGNUP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { email?: string };
+          if (parsed.email) setEmail(parsed.email);
+        }
+      } catch {
+        // Abaikan
+      }
+    }
+  }, [confirmed, initialEmail]);
   const [error, setError] = useState<string | null>(
     authError === "expired"
       ? "Tautan konfirmasi sudah kedaluwarsa atau sudah pernah dipakai. Silakan masuk atau daftar ulang."

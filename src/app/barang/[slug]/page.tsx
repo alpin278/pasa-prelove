@@ -16,6 +16,7 @@ import { StarRatingBadge } from "@/components/StarRatingBadge";
 import { DetailRatingSection } from "@/components/DetailRatingSection";
 import { SaveToCartButton } from "@/components/SaveToCartButton";
 import { HabitListingTracker } from "@/components/HabitListingTracker";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
 export const revalidate = 60;
 
@@ -252,23 +253,30 @@ export default async function DetailBarangPage({
           {/* Info Penjual dengan Rata-rata Rating */}
           {listing.seller && (
             <div className="bg-surface border border-line rounded-[20px] p-5 flex items-center justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <p className="text-xs uppercase tracking-wider text-muted font-semibold">
-                  Penjual
-                </p>
-                <p className="font-display font-bold text-ink truncate">
-                  {listing.seller.nama}
-                </p>
-                <StarRatingBadge
-                  avgRating={listing.seller.avg_rating}
-                  ratingCount={listing.seller.rating_count}
+              <div className="flex items-center gap-3 min-w-0">
+                <AvatarInisial
+                  nama={listing.seller.nama}
+                  fotoUrl={listing.seller.foto_url}
                   size="md"
                 />
-                <p className="text-xs text-muted">
-                  <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
-                  {listing.seller.kecamatan} • Bergabung{" "}
-                  {formatTanggalId(listing.seller.dibuat_pada)}
-                </p>
+                <div className="min-w-0 space-y-1">
+                  <p className="text-xs uppercase tracking-wider text-muted font-semibold">
+                    Penjual
+                  </p>
+                  <p className="font-display font-bold text-ink truncate">
+                    {listing.seller.nama}
+                  </p>
+                  <StarRatingBadge
+                    avgRating={listing.seller.avg_rating}
+                    ratingCount={listing.seller.rating_count}
+                    size="md"
+                  />
+                  <p className="text-xs text-muted">
+                    <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
+                    {listing.seller.kecamatan} • Bergabung{" "}
+                    {formatTanggalId(listing.seller.dibuat_pada)}
+                  </p>
+                </div>
               </div>
               <Link
                 href={`/penjual/${listing.seller.id}`}

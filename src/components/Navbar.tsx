@@ -1,12 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useClientAuth } from "@/lib/useClientAuth";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SupportNavButton } from "@/components/SupportNavButton";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
 export function Navbar() {
-  const { isLoggedIn, nama, role, isAdmin } = useClientAuth();
+  const pathname = usePathname();
+  const { isLoggedIn, nama, email, fotoUrl, role, isAdmin } = useClientAuth();
+
+  // Layar transisi /auth/callback tampil bersih tanpa navbar
+  if (pathname.startsWith("/auth/")) {
+    return null;
+  }
 
   return (
     <header className="border-b border-line bg-surface sticky top-0 z-30">
@@ -81,15 +89,22 @@ export function Navbar() {
               <>
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 md:px-3.5 md:py-2 rounded-[10px] sm:rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-[11px] sm:text-xs md:text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
+                  className="inline-flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 md:px-3.5 md:py-2 rounded-[10px] sm:rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-[11px] sm:text-xs md:text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
                 >
-                  <i className="bi bi-shield-lock-fill" aria-hidden="true" />
+                  <AvatarInisial
+                    nama={nama}
+                    email={email}
+                    fotoUrl={fotoUrl}
+                    size="xs"
+                    className="border-white/40"
+                  />
                   <span className="sm:hidden">Admin</span>
                   <span className="hidden sm:inline">
                     {role === "super_admin" ? "Super Admin" : "Panel Admin"}
                   </span>
                 </Link>
-                <LogoutButton />
+                {/* Tombol Keluar di navbar hanya tampil di desktop; di mobile ada di menu Profil */}
+                <LogoutButton className="hidden md:inline-flex" />
               </>
             ) : (
               <>
@@ -102,14 +117,20 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 md:px-3 md:py-2 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
+                  className="inline-flex items-center gap-1.5 px-2 py-1 sm:px-2.5 md:px-3 md:py-1.5 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
                 >
-                  <i className="bi bi-person" aria-hidden="true" />
-                  <span className="max-w-[52px] sm:max-w-[80px] md:max-w-none truncate">
+                  <AvatarInisial
+                    nama={nama}
+                    email={email}
+                    fotoUrl={fotoUrl}
+                    size="xs"
+                  />
+                  <span className="max-w-[60px] sm:max-w-[90px] md:max-w-none truncate">
                     {nama ?? "Akun"}
                   </span>
                 </Link>
-                <LogoutButton />
+                {/* Tombol Keluar di navbar hanya tampil di desktop; di mobile ada di menu Profil */}
+                <LogoutButton className="hidden md:inline-flex" />
               </>
             )
           ) : (

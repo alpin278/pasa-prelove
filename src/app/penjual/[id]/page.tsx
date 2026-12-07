@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSellerPublicData } from "@/lib/queries";
 import { formatRatingScore, formatTanggalId } from "@/lib/constants";
 import { ListingCard } from "@/components/ListingCard";
 import { DetailRatingSection } from "@/components/DetailRatingSection";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
 export const revalidate = 60;
 
@@ -43,20 +43,11 @@ export default async function ProfilPublikPenjualPage({
       {/* Header Profil Publik (nama, kecamatan, foto, rata-rata bintang & jumlah ulasan) */}
       <section className="bg-surface border border-line rounded-[20px] p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="relative w-16 h-16 rounded-full bg-pastel-teal text-brand-700 flex items-center justify-center font-display text-2xl font-extrabold overflow-hidden shrink-0">
-            {seller.foto_url ? (
-              <Image
-                src={seller.foto_url}
-                alt={seller.nama}
-                fill
-                sizes="64px"
-                loading="lazy"
-                className="object-cover"
-              />
-            ) : (
-              seller.nama.slice(0, 1).toUpperCase()
-            )}
-          </div>
+          <AvatarInisial
+            nama={seller.nama}
+            fotoUrl={seller.foto_url}
+            size="lg"
+          />
           <div className="space-y-1">
             <h1 className="font-display text-2xl font-bold text-ink">
               {seller.nama}

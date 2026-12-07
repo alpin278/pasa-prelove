@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { WELCOME_STORAGE_KEY } from "@/lib/constants";
 import { Modal } from "@/components/ui/Modal";
+import { isWelcomeAutoAllowedRoute } from "@/components/GlobalModals";
 
 export const OPEN_WELCOME_MODAL_EVENT = "pasa:open-welcome-modal";
 
@@ -13,16 +15,24 @@ export function triggerOpenWelcomeModal() {
 }
 
 export function WelcomeModal() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    try {
-      const seen = window.localStorage.getItem(WELCOME_STORAGE_KEY);
-      if (!seen) {
-        setOpen(true);
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const allowed = isWelcomeAutoAllowedRoute(pathname, search);
+
+    if (!allowed) {
+      setOpen(false);
+    } else {
+      try {
+        const seen = window.localStorage.getItem(WELCOME_STORAGE_KEY);
+        if (!seen) {
+          setOpen(true);
+        }
+      } catch {
+        // Abaikan jika localStorage diblokir mode privat tertentu
       }
-    } catch {
-      // Abaikan jika localStorage diblokir mode privat tertentu
     }
 
     function handleOpenEvent() {
@@ -33,7 +43,7 @@ export function WelcomeModal() {
     return () => {
       window.removeEventListener(OPEN_WELCOME_MODAL_EVENT, handleOpenEvent);
     };
-  }, []);
+  }, [pathname]);
 
   const handleClose = useCallback(() => {
     try {

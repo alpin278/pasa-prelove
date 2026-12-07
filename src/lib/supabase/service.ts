@@ -22,6 +22,24 @@ export function createServerWebhookSupabaseClient() {
   });
 }
 
+export function createServiceRoleAdminClient() {
+  if (typeof window !== "undefined") {
+    throw new Error(
+      "createServiceRoleAdminClient hanya boleh dipanggil di sisi server."
+    );
+  }
+
+  const { url } = getSupabaseConfig();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceRoleKey) {
+    return null;
+  }
+
+  return createSupabaseClient(url, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 export function isServiceRoleConfigured(): boolean {
   if (typeof window !== "undefined") return false;
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());

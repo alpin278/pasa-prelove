@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSeller } from "@/lib/auth";
 import { isAdminRole } from "@/lib/constants";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { profile } = await requireSeller("/dashboard");
+  const { user, profile } = await requireSeller("/dashboard");
   const canAccessAdmin = isAdminRole(profile?.role ?? profile?.peran);
 
   return (
@@ -17,21 +18,29 @@ export default async function DashboardLayout({
       <div className="flex flex-col md:flex-row gap-6">
         <aside className="w-full md:w-60 shrink-0">
           <div className="bg-surface border border-line rounded-[20px] p-4 space-y-2">
-            <div className="pb-3 mb-2 border-b border-line">
-              <p className="text-xs uppercase tracking-wider text-muted font-semibold">
-                {profile?.role === "super_admin"
-                  ? "Akun Super Admin"
-                  : profile?.role === "admin"
-                  ? "Akun Admin"
-                  : "Panel Penjual"}
-              </p>
-              <p className="font-display font-bold text-ink truncate">
-                {profile?.nama ?? "Penjual"}
-              </p>
-              <p className="text-xs text-muted">
-                <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
-                {profile?.kecamatan ?? "Kota Padang"}
-              </p>
+            <div className="pb-3 mb-2 border-b border-line flex items-center gap-3">
+              <AvatarInisial
+                nama={profile?.nama}
+                email={user.email}
+                fotoUrl={profile?.foto_url}
+                size="md"
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wider text-muted font-semibold">
+                  {profile?.role === "super_admin"
+                    ? "Akun Super Admin"
+                    : profile?.role === "admin"
+                    ? "Akun Admin"
+                    : "Panel Penjual"}
+                </p>
+                <p className="font-display font-bold text-ink truncate">
+                  {profile?.nama ?? "Penjual"}
+                </p>
+                <p className="text-xs text-muted truncate">
+                  <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
+                  {profile?.kecamatan ?? "Kota Padang"}
+                </p>
+              </div>
             </div>
 
             <nav className="flex md:flex-col gap-1 overflow-x-auto text-sm">

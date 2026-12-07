@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import type { LeaderboardEntry } from "@/lib/types";
 import { WELCOME_STORAGE_KEY } from "@/lib/constants";
@@ -33,6 +34,35 @@ const LazyFeedbackModal = dynamic(
   { ssr: false }
 );
 
+export function isWelcomeAutoAllowedRoute(pathname: string, search: string): boolean {
+  // Jangan tampilkan modal sambutan otomatis di rute auth, dashboard, admin, atau saat URL punya parameter confirmed
+  if (
+    pathname === "/masuk" ||
+    pathname === "/daftar" ||
+    pathname.startsWith("/auth") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/admin")
+  ) {
+    return false;
+  }
+
+  try {
+    const params = new URLSearchParams(search);
+    if (params.has("confirmed")) {
+      return false;
+    }
+  } catch {
+    // Abaikan
+  }
+
+  // Hanya boleh muncul otomatis di halaman publik utama: beranda, jelajah, dan detail barang
+  return (
+    pathname === "/" ||
+    pathname === "/jelajah" ||
+    pathname.startsWith("/barang/")
+  );
+}
+
 /**
  * Memuat modal-modal global secara dinamis (lazy) hanya saat dibutuhkan
  * agar bundle awal dan Total Blocking Time (TBT) tetap minimal.
@@ -42,21 +72,26 @@ export function GlobalModals({
 }: {
   leaderboard: LeaderboardEntry[];
 }) {
+  const pathname = usePathname();
   const [mountWelcome, setMountWelcome] = useState(false);
   const [mountSupport, setMountSupport] = useState(false);
   const [mountFeedback, setMountFeedback] = useState(false);
 
   useEffect(() => {
-    // Tunda pengecekan modal sambutan hingga sesudah paint pertama agar LCP/TBT tidak terblokir
-    const timer = window.setTimeout(() => {
-      try {
-        if (!window.localStorage.getItem(WELCOME_STORAGE_KEY)) {
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    let timer: number | undefined;
+
+    if (isWelcomeAutoAllowedRoute(pathname, search)) {
+      timer = window.setTimeout(() => {
+        try {
+          if (!window.localStorage.getItem(WELCOME_STORAGE_KEY)) {
+            setMountWelcome(true);
+          }
+        } catch {
           setMountWelcome(true);
         }
-      } catch {
-        setMountWelcome(true);
-      }
-    }, 800);
+      }, 800);
+    }
 
     const onOpenWelcome = () => {
       if (!mountWelcome) {
@@ -92,14 +127,14 @@ export function GlobalModals({
     window.addEventListener("pasa:open-feedback-modal", onOpenFeedback);
 
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("pasa:open-welcome-modal", onOpenWelcome);
       window.removeEventListener("pasa:open-support-modal", onOpenSupport);
       window.removeEventListener("pasa:open-qris-modal", onOpenSupport);
       window.removeEventListener("pasa:open-donation-confirm", onOpenSupport);
       window.removeEventListener("pasa:open-feedback-modal", onOpenFeedback);
     };
-  }, [mountFeedback, mountSupport, mountWelcome]);
+  }, [mountFeedback, mountSupport, mountWelcome, pathname]);
 
   return (
     <>

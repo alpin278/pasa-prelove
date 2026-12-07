@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { triggerOpenWelcomeModal } from "@/components/WelcomeModal";
 import { triggerOpenFeedbackModal } from "@/components/FeedbackModal";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/auth/")) {
+    return null;
+  }
   return (
     <footer className="border-t border-line bg-surface mt-12 pb-24 md:pb-0">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4 text-sm text-muted">

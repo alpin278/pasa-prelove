@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -13,6 +13,19 @@ import {
 import { refreshClientAuthState } from "@/lib/useClientAuth";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { Spinner } from "@/components/ui/Spinner";
+
+export const PENDING_SIGNUP_STORAGE_KEY = "pasa-pending-signup";
+export const AUTH_CONFIRM_CHANNEL = "pasa-auth-confirm";
+export const AUTH_CONFIRM_STORAGE_KEY = "pasa-email-confirmed";
+
+const POLL_INTERVAL_MS = 4_000;
+const POLL_MAX_DURATION_MS = 15 * 60 * 1000; // 15 menit
+
+interface PendingSignupRecord {
+  uid: string;
+  email: string;
+  startedAt: number;
+}
 
 interface RegisterError {
   text: string;
@@ -53,6 +66,31 @@ function mapRegisterError(raw: string): RegisterError {
   return { text: raw || "Gagal mendaftar. Silakan coba lagi." };
 }
 
+function readPendingSignup(): PendingSignupRecord | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_SIGNUP_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingSignupRecord>;
+    if (
+      typeof parsed.uid === "string" &&
+      typeof parsed.email === "string" &&
+      typeof parsed.startedAt === "number" &&
+      Date.now() - parsed.startedAt < POLL_MAX_DURATION_MS
+    ) {
+      return {
+        uid: parsed.uid,
+        email: parsed.email,
+        startedAt: parsed.startedAt,
+      };
+    }
+    window.sessionStorage.removeItem(PENDING_SIGNUP_STORAGE_KEY);
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function RegisterForm() {
   const router = useRouter();
 
@@ -66,13 +104,23 @@ export function RegisterForm() {
   const [error, setError] = useState<RegisterError | null>(null);
 
   // Layar "Periksa Email Kamu" sesudah pendaftaran terkirim
-  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [pendingSignup, setPendingSignup] =
+    useState<PendingSignupRecord | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [resending, setResending] = useState(false);
+  const [pollExpired, setPollExpired] = useState(false);
   const [resendNotice, setResendNotice] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
+
+  // Pulihkan layar "Periksa Email Kamu" bila pengguna memuat ulang tab saat masih menunggu
+  useEffect(() => {
+    const restored = readPendingSignup();
+    if (restored) {
+      setPendingSignup(restored);
+    }
+  }, []);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -81,6 +129,136 @@ export function RegisterForm() {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [cooldown]);
+
+  const navigateAfterConfirmed = useCallback(
+    (confirmedEmail: string, hasSession = false) => {
+      try {
+        window.sessionStorage.removeItem(PENDING_SIGNUP_STORAGE_KEY);
+      } catch {
+        // Abaikan
+      }
+      if (hasSession) {
+        void refreshClientAuthState();
+        router.refresh();
+        router.replace("/dashboard?welcome=1");
+        return;
+      }
+      router.replace(
+        `/masuk?confirmed=1&email=${encodeURIComponent(confirmedEmail)}`
+      );
+    },
+    [router]
+  );
+
+  // Deteksi konfirmasi realtime: polling /api/auth/confirm-status tiap 4 detik (maks 15 menit)
+  // + BroadcastChannel & storage event dari tab lain pada browser yang sama
+  useEffect(() => {
+    if (!pendingSignup) return;
+
+    let active = true;
+    const controller = new AbortController();
+    const currentEmail = pendingSignup.email;
+    const currentUid = pendingSignup.uid;
+    const startedAt = pendingSignup.startedAt;
+
+    setPollExpired(false);
+
+    async function checkConfirmed() {
+      if (!active) return;
+
+      if (Date.now() - startedAt >= POLL_MAX_DURATION_MS) {
+        setPollExpired(true);
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/auth/confirm-status?uid=${encodeURIComponent(currentUid)}`,
+          {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal,
+          }
+        );
+        if (!res.ok || !active) return;
+        const json = (await res.json()) as { confirmed?: boolean };
+        if (json.confirmed === true && active) {
+          active = false;
+          navigateAfterConfirmed(currentEmail, false);
+        }
+      } catch {
+        // Abaikan error jaringan / abort sementara
+      }
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (Date.now() - startedAt >= POLL_MAX_DURATION_MS) {
+        window.clearInterval(intervalId);
+        if (active) setPollExpired(true);
+        return;
+      }
+      void checkConfirmed();
+    }, POLL_INTERVAL_MS);
+
+    // BroadcastChannel antar tab di browser yang sama
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        channel = new BroadcastChannel(AUTH_CONFIRM_CHANNEL);
+        channel.onmessage = (ev: MessageEvent) => {
+          const payload = ev.data as {
+            type?: string;
+            email?: string;
+            hasSession?: boolean;
+          } | null;
+          if (payload?.type === "EMAIL_CONFIRMED" && active) {
+            active = false;
+            navigateAfterConfirmed(
+              payload.email || currentEmail,
+              Boolean(payload.hasSession)
+            );
+          }
+        };
+      } catch {
+        // Abaikan bila BroadcastChannel tidak tersedia
+      }
+    }
+
+    // Fallback storage event antar tab
+    function handleStorage(ev: StorageEvent) {
+      if (ev.key !== AUTH_CONFIRM_STORAGE_KEY || !ev.newValue || !active) return;
+      try {
+        const parsed = JSON.parse(ev.newValue) as {
+          email?: string;
+          hasSession?: boolean;
+        };
+        active = false;
+        navigateAfterConfirmed(
+          parsed.email || currentEmail,
+          Boolean(parsed.hasSession)
+        );
+      } catch {
+        active = false;
+        navigateAfterConfirmed(currentEmail, false);
+      }
+    }
+
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      controller.abort();
+      if (channel) {
+        try {
+          channel.close();
+        } catch {
+          // Abaikan
+        }
+      }
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [navigateAfterConfirmed, pendingSignup]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -147,7 +325,6 @@ export function RegisterForm() {
         return;
       }
 
-      // Supabase mengembalikan identities kosong bila email sudah terdaftar (anti-enumeration)
       if (
         data.user &&
         Array.isArray(data.user.identities) &&
@@ -161,7 +338,6 @@ export function RegisterForm() {
         return;
       }
 
-      // Jika sesi langsung terbentuk (konfirmasi email tidak wajib), langsung ke dashboard
       if (data.user && data.session) {
         await supabase.from("profiles").upsert(
           {
@@ -181,8 +357,22 @@ export function RegisterForm() {
         return;
       }
 
-      // Alur standar: tampilkan layar "Periksa Email Kamu" (jangan kembali ke formulir)
-      setRegisteredEmail(cleanEmail);
+      // Simpan uid & email pendaftar di sessionStorage untuk deteksi konfirmasi realtime
+      const record: PendingSignupRecord = {
+        uid: data.user?.id ?? "",
+        email: cleanEmail,
+        startedAt: Date.now(),
+      };
+      try {
+        window.sessionStorage.setItem(
+          PENDING_SIGNUP_STORAGE_KEY,
+          JSON.stringify(record)
+        );
+      } catch {
+        // Abaikan bila sessionStorage diblokir
+      }
+
+      setPendingSignup(record);
       setCooldown(60);
       setLoading(false);
     } catch {
@@ -194,7 +384,7 @@ export function RegisterForm() {
   }
 
   async function handleResend() {
-    if (!registeredEmail || resending || cooldown > 0) return;
+    if (!pendingSignup || resending || cooldown > 0) return;
     setResendNotice(null);
     setResending(true);
 
@@ -202,7 +392,7 @@ export function RegisterForm() {
       const supabase = createClient();
       const { error: resendError } = await supabase.auth.resend({
         type: "signup",
-        email: registeredEmail,
+        email: pendingSignup.email,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
@@ -230,7 +420,7 @@ export function RegisterForm() {
   }
 
   // Layar "Periksa Email Kamu" setelah formulir daftar berhasil dikirim
-  if (registeredEmail) {
+  if (pendingSignup) {
     return (
       <div className="space-y-5 text-center">
         <div className="w-14 h-14 mx-auto rounded-full bg-pastel-teal text-brand-700 flex items-center justify-center">
@@ -245,7 +435,7 @@ export function RegisterForm() {
             Kami telah mengirimkan tautan konfirmasi akun ke:
           </p>
           <p className="inline-block px-3.5 py-1.5 rounded-full bg-page border border-line font-semibold text-sm text-ink break-all">
-            {registeredEmail}
+            {pendingSignup.email}
           </p>
           <p className="text-xs text-muted leading-relaxed pt-1">
             Buka tautan di email tersebut untuk mengaktifkan akun Pasa Prelove kamu.
@@ -254,6 +444,18 @@ export function RegisterForm() {
             <strong className="text-ink">Promosi</strong>.
           </p>
         </div>
+
+        {!pollExpired ? (
+          <div className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-pastel-teal/60 text-brand-700 text-xs font-medium">
+            <Spinner size="xs" tone="brand" />
+            <span>Menunggu konfirmasi email secara otomatis...</span>
+          </div>
+        ) : (
+          <div className="p-3 rounded-[12px] bg-page border border-line text-xs text-muted">
+            Pemeriksaan otomatis sudah berhenti setelah 15 menit. Bila kamu sudah
+            mengklik tautan di email, langsung klik tombol masuk di bawah.
+          </div>
+        )}
 
         {resendNotice && (
           <div
@@ -291,7 +493,7 @@ export function RegisterForm() {
           </button>
 
           <Link
-            href="/masuk"
+            href={`/masuk?email=${encodeURIComponent(pendingSignup.email)}`}
             className="w-full py-2.5 px-4 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold inline-flex items-center justify-center transition-opacity duration-150"
           >
             Sudah konfirmasi? Masuk di sini

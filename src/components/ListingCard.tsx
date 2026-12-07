@@ -5,6 +5,7 @@ import { getOptimizedStorageUrl } from "@/lib/imageTransform";
 import type { ListingWithRelations } from "@/lib/types";
 import { StarRatingBadge } from "@/components/StarRatingBadge";
 import { SaveToCartButton } from "@/components/SaveToCartButton";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
 export function ListingCard({ listing }: { listing: ListingWithRelations }) {
   const coverUrl = listing.images?.[0]?.url ?? null;
@@ -12,7 +13,6 @@ export function ListingCard({ listing }: { listing: ListingWithRelations }) {
     ? getOptimizedStorageUrl(coverUrl, { width: 640, quality: 70 })
     : null;
   const sellerNama = listing.seller?.nama ?? "Penjual";
-  const sellerInitial = sellerNama.slice(0, 1).toUpperCase();
 
   return (
     <article className="group relative isolate h-full flex flex-col bg-surface border border-line rounded-[16px] overflow-hidden hover:border-brand-500 transition-transform duration-200 hover:-translate-y-0.5">
@@ -81,20 +81,11 @@ export function ListingCard({ listing }: { listing: ListingWithRelations }) {
 
             <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line/60 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="relative w-5 h-5 rounded-full bg-pastel-teal text-brand-700 text-[10px] font-bold inline-flex items-center justify-center shrink-0 overflow-hidden">
-                  {listing.seller?.foto_url ? (
-                    <Image
-                      src={listing.seller.foto_url}
-                      alt={sellerNama}
-                      fill
-                      sizes="20px"
-                      loading="lazy"
-                      className="object-cover"
-                    />
-                  ) : (
-                    sellerInitial
-                  )}
-                </span>
+                <AvatarInisial
+                  nama={sellerNama}
+                  fotoUrl={listing.seller?.foto_url}
+                  size="xs"
+                />
                 <span className="text-[12px] font-medium text-ink truncate">
                   {sellerNama}
                 </span>

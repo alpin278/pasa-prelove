@@ -11,7 +11,6 @@ import {
   type ListingStatus,
 } from "@/lib/constants";
 import { SellerListingActions } from "@/components/dashboard/SellerListingActions";
-import { LogoutButton } from "@/components/auth/LogoutButton";
 
 export const metadata: Metadata = {
   title: "Dashboard Penjual",
@@ -169,16 +168,13 @@ export default async function DashboardPage({
             Kelola barang preloved Anda. Saat barang ditandai terjual, kode transaksi otomatis dibuat untuk pembeli memberi rating.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/dashboard/tambah"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
-          >
-            <i className="bi bi-plus-circle" aria-hidden="true" />
-            <span>Tambah Barang</span>
-          </Link>
-          <LogoutButton variant="solid" />
-        </div>
+        <Link
+          href="/dashboard/tambah"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
+        >
+          <i className="bi bi-plus-circle" aria-hidden="true" />
+          <span>Tambah Barang</span>
+        </Link>
       </div>
 
       {/* Ringkasan Statistik */}

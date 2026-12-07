@@ -10,6 +10,8 @@ export interface ClientAuthState {
   isLoggedIn: boolean;
   userId: string | null;
   nama: string | null;
+  email: string | null;
+  fotoUrl: string | null;
   role: string | null;
   isAdmin: boolean;
 }
@@ -19,6 +21,8 @@ const GUEST_STATE: ClientAuthState = {
   isLoggedIn: false,
   userId: null,
   nama: null,
+  email: null,
+  fotoUrl: null,
   role: null,
   isAdmin: false,
 };
@@ -72,7 +76,7 @@ export async function refreshClientAuthState(): Promise<ClientAuthState> {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("nama, role, peran")
+      .select("nama, foto_url, role, peran")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -88,6 +92,8 @@ export async function refreshClientAuthState(): Promise<ClientAuthState> {
         (user.user_metadata?.nama as string | undefined) ??
         user.email?.split("@")[0] ??
         "Akun",
+      email: user.email ?? null,
+      fotoUrl: (profile?.foto_url as string | null) ?? null,
       role: resolvedRole,
       isAdmin: isAdminRole(resolvedRole),
     };
