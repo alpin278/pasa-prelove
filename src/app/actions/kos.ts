@@ -575,3 +575,58 @@ export async function adminRestoreKosAction(
   revalidateKosRoutes(data.slug);
   return { ok: true, kosId, slug: data.slug };
 }
+
+export async function adminDeleteKosAction(
+  kosId: string,
+  reason: string
+): Promise<KosActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  const cleanReason = (reason ?? "").trim();
+  if (cleanReason.length < 3) {
+    return { ok: false, error: "Alasan penghapusan wajib diisi (minimal 3 karakter)." };
+  }
+
+  const { user, profile } = await requireAdmin("/admin");
+  const supabase = await createClient();
+
+  const { data: existing } = await supabase
+    .from("kos_listings")
+    .select("id, slug, title, photos")
+    .eq("id", kosId)
+    .single();
+
+  if (!existing) {
+    return { ok: false, error: "Data kos tidak ditemukan." };
+  }
+
+  const { error } = await supabase
+    .from("kos_listings")
+    .delete()
+    .eq("id", kosId);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  const photoPaths = (Array.isArray(existing.photos) ? existing.photos : [])
+    .map((p) => extractKosStoragePath(String(p)))
+    .filter((p): p is string => Boolean(p));
+
+  if (photoPaths.length > 0) {
+    await supabase.storage.from("listing-images").remove(photoPaths);
+  }
+
+  await writeAdminLog(supabase, {
+    actor: resolveAdminActor(user, profile),
+    action: "delete_kos",
+    targetType: "kos",
+    targetId: kosId,
+    reason: `Menghapus permanen kos "${existing.title}": ${cleanReason}`,
+  });
+
+  revalidateKosRoutes(existing.slug);
+  return { ok: true, kosId, slug: existing.slug };
+}

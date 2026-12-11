@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  adminDeleteKosAction,
   adminRestoreKosAction,
   adminTakedownKosAction,
 } from "@/app/actions/kos";
@@ -24,7 +25,9 @@ export function AdminKosButtons({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [deleteReason, setDeleteReason] = useState("");
 
   function handleTakedownSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +40,21 @@ export function AdminKosButtons({
       }
       setModalOpen(false);
       setReason("");
+      router.refresh();
+    });
+  }
+
+  function handleDeleteSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    startTransition(async () => {
+      const res = await adminDeleteKosAction(kosId, deleteReason);
+      if (!res.ok) {
+        setError(res.error ?? "Gagal menghapus kos.");
+        return;
+      }
+      setDeleteModalOpen(false);
+      setDeleteReason("");
       router.refresh();
     });
   }
@@ -87,9 +105,24 @@ export function AdminKosButtons({
             {isPending ? "Memulihkan..." : "Pulihkan"}
           </button>
         )}
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => {
+            setError(null);
+            setDeleteModalOpen(true);
+          }}
+          className={`${
+            mobileLayout ? "min-h-[40px] py-2 px-3" : "px-2.5 py-1"
+          } rounded-[8px] border border-danger/40 bg-danger/10 text-danger text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity duration-150 cursor-pointer`}
+        >
+          Hapus
+        </button>
       </div>
 
-      {error && !modalOpen && <p className="text-[11px] text-danger">{error}</p>}
+      {error && !modalOpen && !deleteModalOpen && (
+        <p className="text-[11px] text-danger">{error}</p>
+      )}
 
       <Modal
         open={modalOpen}
@@ -142,6 +175,64 @@ export function AdminKosButtons({
               className="px-4 py-2 rounded-[10px] bg-danger text-white text-xs font-semibold hover:opacity-95 disabled:opacity-50 cursor-pointer"
             >
               {isPending ? "Memproses..." : "Ya, Turunkan"}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        title="Hapus Permanen Info Kos"
+      >
+        <form onSubmit={handleDeleteSubmit} className="space-y-4">
+          <p className="text-xs text-muted">
+            Info kos <strong className="text-ink">&ldquo;{title}&rdquo;</strong>{" "}
+            akan dihapus permanen beserta fotonya dan tidak bisa dipulihkan.
+            Penghapusan tercatat di log admin. Untuk menyembunyikan sementara,
+            gunakan Turunkan.
+          </p>
+
+          {error && (
+            <div className="p-2.5 rounded-[10px] bg-danger/10 border border-danger/30 text-danger text-xs">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor={`delete-reason-${kosId}`}
+              className="block text-xs font-semibold text-ink mb-1"
+            >
+              Alasan Penghapusan *
+            </label>
+            <textarea
+              id={`delete-reason-${kosId}`}
+              required
+              minLength={3}
+              maxLength={500}
+              rows={3}
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              placeholder="Contoh: Kos fiktif, penipuan, atau duplikat permanen..."
+              className="w-full px-3 py-2 rounded-[12px] bg-page border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDeleteModalOpen(false)}
+              className="px-4 py-2 rounded-[10px] border border-line text-xs font-semibold text-ink cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-4 py-2 rounded-[10px] bg-danger text-white text-xs font-semibold hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            >
+              {isPending ? "Menghapus..." : "Ya, Hapus Permanen"}
             </button>
           </div>
         </form>
