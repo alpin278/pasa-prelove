@@ -176,14 +176,6 @@ export function MobileBottomNav() {
                   <i className="bi bi-person text-brand-700" aria-hidden="true" />
                   <span>Ubah Profil</span>
                 </Link>
-                <Link
-                  href="/rating"
-                  onClick={() => setProfileMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
-                >
-                  <i className="bi bi-star text-brand-700" aria-hidden="true" />
-                  <span>Beri Rating Transaksi</span>
-                </Link>
               </>
             )}
           </div>

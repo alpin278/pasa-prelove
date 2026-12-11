@@ -31,10 +31,10 @@ export default async function DashboardLayout({
                     ? "Akun Super Admin"
                     : profile?.role === "admin"
                     ? "Akun Admin"
-                    : "Panel Penjual"}
+                    : "Akun Saya"}
                 </p>
                 <p className="font-display font-bold text-ink truncate">
-                  {profile?.nama ?? "Penjual"}
+                  {profile?.nama ?? "Pengguna"}
                 </p>
                 <p className="text-xs text-muted truncate">
                   <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
@@ -43,65 +43,40 @@ export default async function DashboardLayout({
               </div>
             </div>
 
-            <nav className="flex md:flex-col gap-1 overflow-x-auto text-sm">
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-grid" aria-hidden="true" />
-                <span>Barang Saya</span>
+            <nav className="grid grid-cols-4 md:flex md:flex-col gap-1.5 md:gap-1 text-sm">
+              <Link href="/dashboard" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                <i className="bi bi-grid text-lg md:text-base" aria-hidden="true" />
+                <span className="text-[11px] md:text-sm leading-tight">Barang Saya</span>
               </Link>
-              <Link
-                href="/dashboard/tambah"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-plus-circle" aria-hidden="true" />
-                <span>Tambah Barang</span>
+              <Link href="/dashboard/tambah" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                <i className="bi bi-plus-circle text-lg md:text-base" aria-hidden="true" />
+                <span className="text-[11px] md:text-sm leading-tight">Tambah Barang</span>
               </Link>
-              <Link
-                href="/dashboard/kos"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-house-door" aria-hidden="true" />
-                <span>Kos Saya</span>
+              <Link href="/dashboard/kos" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                <i className="bi bi-house-door text-lg md:text-base" aria-hidden="true" />
+                <span className="text-[11px] md:text-sm leading-tight">Kos Saya</span>
               </Link>
-              <Link
-                href="/dashboard/kos/tambah"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-house-add" aria-hidden="true" />
-                <span>Tambah Kos</span>
+              <Link href="/dashboard/kos/tambah" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                <i className="bi bi-house-add text-lg md:text-base" aria-hidden="true" />
+                <span className="text-[11px] md:text-sm leading-tight">Pasang Kos</span>
               </Link>
-              <Link
-                href="/dashboard/profil"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-person" aria-hidden="true" />
-                <span>Profil Saya</span>
-              </Link>
-              <Link
-                href="/rating"
-                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-              >
-                <i className="bi bi-star" aria-hidden="true" />
-                <span>Beri Rating</span>
+              <Link href="/dashboard/profil" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                <i className="bi bi-person text-lg md:text-base" aria-hidden="true" />
+                <span className="text-[11px] md:text-sm leading-tight">Profil Saya</span>
               </Link>
               {profile?.id && (
-                <Link
-                  href={`/penjual/${profile.id}`}
-                  className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
-                >
-                  <i className="bi bi-eye" aria-hidden="true" />
-                  <span>Lihat Profil Publik</span>
+                <Link href={`/penjual/${profile.id}`} className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
+                  <i className="bi bi-eye text-lg md:text-base" aria-hidden="true" />
+                  <span className="text-[11px] md:text-sm leading-tight">Profil Publik</span>
                 </Link>
               )}
               {canAccessAdmin && (
                 <Link
                   href="/admin"
-                  className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-brand-700 font-semibold hover:bg-pastel-teal/60 whitespace-nowrap"
+                  className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left text-brand-700 font-semibold"
                 >
-                  <i className="bi bi-shield-check" aria-hidden="true" />
-                  <span>Panel Admin</span>
+                  <i className="bi bi-shield-check text-lg md:text-base" aria-hidden="true" />
+                  <span className="text-[11px] md:text-sm leading-tight">Panel Admin</span>
                 </Link>
               )}
             </nav>

@@ -194,15 +194,7 @@ export function Navbar() {
                         <i className="bi bi-house-door text-brand-700" aria-hidden="true" />
                         Kos Saya
                       </Link>
-                      <Link
-                        href="/rating"
-                        role="menuitem"
-                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
-                      >
-                        <i className="bi bi-star text-brand-700" aria-hidden="true" />
-                        Beri Rating
-                      </Link>
-                      <Link
+                                            <Link
                         href="/dashboard/profil"
                         role="menuitem"
                         className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"

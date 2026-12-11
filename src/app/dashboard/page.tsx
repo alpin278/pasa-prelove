@@ -13,7 +13,7 @@ import {
 import { SellerListingActions } from "@/components/dashboard/SellerListingActions";
 
 export const metadata: Metadata = {
-  title: "Dashboard Penjual",
+  title: "Dashboard Barang",
 };
 
 function statusBadge(status: ListingStatus) {
@@ -162,7 +162,7 @@ export default async function DashboardPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">
-            Dashboard Penjual
+            Dashboard Barang
           </h1>
           <p className="text-sm text-muted">
             Kelola barang preloved Anda. Saat barang ditandai terjual, kode transaksi otomatis dibuat untuk pembeli memberi rating.
