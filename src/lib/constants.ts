@@ -77,7 +77,7 @@ export const LISTING_ACTIVE_DAYS = 30;
 export const WELCOME_STORAGE_KEY = "pasa-welcome-seen";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://alfiin.my.id";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://pasaprelove.my.id";
 
 export const SAWERIA_USERNAME = "alfinfebrian";
 export const SOCIABUZZ_USERNAME = "apinbian"; // Ubah username Sociabuzz di sini kapan saja

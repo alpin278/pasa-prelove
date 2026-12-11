@@ -82,7 +82,7 @@ export default function OpenGraphImage() {
                   fontWeight: 500,
                 }}
               >
-                alfiin.my.id
+                pasaprelove.my.id
               </span>
             </div>
           </div>
