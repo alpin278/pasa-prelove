@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { AuthMinimalHeader } from "@/components/auth/AuthMinimalHeader";
@@ -9,16 +9,16 @@ import { GlobalModals } from "@/components/GlobalModals";
 import { getDonationLeaderboard } from "@/lib/queries";
 import { SITE_URL } from "@/lib/constants";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["700", "800"],
+const bricolage = localFont({
+  src: "../fonts/bricolage-grotesque.woff2",
+  weight: "200 800",
   variable: "--font-bricolage",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const plusJakarta = localFont({
+  src: "../fonts/plus-jakarta-sans.woff2",
+  weight: "200 800",
   variable: "--font-jakarta",
   display: "swap",
 });
