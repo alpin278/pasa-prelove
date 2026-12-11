@@ -184,7 +184,7 @@ export function Navbar() {
                         className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
                       >
                         <i className="bi bi-speedometer2 text-brand-700" aria-hidden="true" />
-                        Dashboard
+                        Dashboard Barang
                       </Link>
                       <Link
                         href="/dashboard/kos"

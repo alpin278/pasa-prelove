@@ -60,10 +60,6 @@ export default async function DashboardLayout({
                 <i className="bi bi-house-add text-lg md:text-base" aria-hidden="true" />
                 <span className="text-[11px] md:text-sm leading-tight">Pasang Kos</span>
               </Link>
-              <Link href="/dashboard/profil" className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
-                <i className="bi bi-person text-lg md:text-base" aria-hidden="true" />
-                <span className="text-[11px] md:text-sm leading-tight">Profil Saya</span>
-              </Link>
               {profile?.id && (
                 <Link href={`/penjual/${profile.id}`} className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left">
                   <i className="bi bi-eye text-lg md:text-base" aria-hidden="true" />
