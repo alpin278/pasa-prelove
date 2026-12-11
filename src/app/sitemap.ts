@@ -24,6 +24,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/kos`,
+      lastModified: now,
+      changeFrequency: "hourly",
+      priority: 0.9,
+    },
+    {
       url: `${baseUrl}/dukung`,
       lastModified: now,
       changeFrequency: "weekly",
@@ -44,13 +50,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const supabase = await createClient();
-  const { data: listings } = await supabase
-    .from("listings")
-    .select("slug, diperbarui_pada")
-    .eq("status", "aktif")
-    .gt("tayang_sampai", now.toISOString())
-    .order("dibuat_pada", { ascending: false })
-    .limit(1000);
+  const [{ data: listings }, { data: kosList }] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("slug, diperbarui_pada")
+      .eq("status", "aktif")
+      .gt("tayang_sampai", now.toISOString())
+      .order("dibuat_pada", { ascending: false })
+      .limit(1000),
+    supabase
+      .from("kos_listings")
+      .select("slug, updated_at")
+      .in("status", ["tersedia", "penuh"])
+      .order("created_at", { ascending: false })
+      .limit(1000),
+  ]);
 
   const listingRoutes: MetadataRoute.Sitemap = (listings ?? []).map((item) => ({
     url: `${baseUrl}/barang/${item.slug}`,
@@ -59,5 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...listingRoutes];
+  const kosRoutes: MetadataRoute.Sitemap = (kosList ?? []).map((item) => ({
+    url: `${baseUrl}/kos/${item.slug}`,
+    lastModified: new Date(item.updated_at),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...listingRoutes, ...kosRoutes];
 }

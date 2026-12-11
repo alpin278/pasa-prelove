@@ -7,6 +7,7 @@ import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export type AdminTabKey =
   | "listing"
+  | "kos"
   | "pengguna"
   | "rating"
   | "donasi"
@@ -41,6 +42,7 @@ interface AdminWorkspaceShellProps {
 
 const TABS: Array<{ key: AdminTabKey; label: string; icon: string }> = [
   { key: "listing", label: "Listing", icon: "bi-box-seam" },
+  { key: "kos", label: "Kos", icon: "bi-house-door" },
   { key: "pengguna", label: "Pengguna", icon: "bi-people" },
   { key: "rating", label: "Rating", icon: "bi-star" },
   { key: "donasi", label: "Donasi", icon: "bi-heart" },
@@ -244,6 +246,17 @@ export function AdminWorkspaceShell({
     });
   }
 
+  function handleKosSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    navigateTo({
+      tab: "kos",
+      page: 1,
+      q: searchText,
+      status: statusVal,
+      kecamatan: kecamatanVal,
+    });
+  }
+
   function handlePenggunaSubmit(e: React.FormEvent) {
     e.preventDefault();
     navigateTo({
@@ -318,7 +331,7 @@ export function AdminWorkspaceShell({
       {/* Navigasi Tab Admin */}
       <nav
         aria-label="Navigasi tab panel admin"
-        className="bg-surface border border-line rounded-[18px] p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5"
+        className="bg-surface border border-line rounded-[18px] p-1.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5"
       >
         {TABS.map((tabItem) => {
           const isActive = activeTabVisual === tabItem.key;
@@ -363,6 +376,106 @@ export function AdminWorkspaceShell({
       {/* Panel Konten Tab Aktif */}
       <section className="bg-surface border border-line rounded-[20px] p-4 sm:p-5 space-y-4">
         {/* Filter & Search Bar sesuai Tab Aktif */}
+        {activeTabVisual === "kos" && (
+          <form onSubmit={handleKosSubmit} className="space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-ink">
+                  Kelola Info Kos
+                </h2>
+                <p className="text-xs text-muted">
+                  Tinjau seluruh info kos di Padang, turunkan dengan alasan, atau pulihkan ke publik.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-muted tabular-nums">
+                {totalCount.toLocaleString("id-ID")} kos cocok
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+              <div className="sm:col-span-2 lg:col-span-5 relative">
+                <i
+                  className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Cari judul kos, alamat, atau pemilik..."
+                  aria-label="Cari judul kos, alamat, atau pemilik"
+                  className="w-full pl-8 pr-3 py-2 rounded-[12px] border border-line bg-page text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+
+              <CustomSelect
+                value={statusVal}
+                onChange={(val) => {
+                  setStatusVal(val);
+                  navigateTo({
+                    tab: "kos",
+                    page: 1,
+                    q: searchText,
+                    status: val,
+                    kecamatan: kecamatanVal,
+                  });
+                }}
+                ariaLabel="Filter status kos"
+                className="lg:col-span-2"
+                options={[
+                  { value: "semua", label: "Semua Status", icon: "bi-funnel" },
+                  { value: "tersedia", label: "Tersedia", icon: "bi-check-circle" },
+                  { value: "penuh", label: "Penuh", icon: "bi-door-closed" },
+                  { value: "diturunkan", label: "Diturunkan", icon: "bi-eye-slash" },
+                ]}
+              />
+
+              <CustomSelect
+                value={kecamatanVal}
+                onChange={(val) => {
+                  setKecamatanVal(val);
+                  navigateTo({
+                    tab: "kos",
+                    page: 1,
+                    q: searchText,
+                    status: statusVal,
+                    kecamatan: val,
+                  });
+                }}
+                ariaLabel="Filter kecamatan kos"
+                className="lg:col-span-3"
+                defaultIcon="bi-geo-alt"
+                options={[
+                  { value: "semua", label: "Semua Kecamatan", icon: "bi-geo-alt" },
+                  ...kecamatanList.map((k) => ({
+                    value: k.nama,
+                    label: k.nama,
+                    icon: "bi-geo-alt",
+                  })),
+                ]}
+              />
+
+              <div className="lg:col-span-2 flex items-center gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 px-3.5 py-2 rounded-[12px] bg-brand-600 text-white text-sm font-semibold hover:opacity-95 cursor-pointer"
+                >
+                  Cari
+                </button>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-3 py-2 rounded-[12px] border border-line text-xs font-semibold text-muted hover:text-ink cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+          </form>
+        )}
+
         {activeTabVisual === "listing" && (
           <form onSubmit={handleListingSubmit} className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

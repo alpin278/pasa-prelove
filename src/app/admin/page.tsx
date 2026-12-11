@@ -17,6 +17,16 @@ import {
   AdminListingButtons,
   AdminSellerButton,
 } from "@/components/admin/AdminActionButtons";
+import { AdminKosButtons } from "@/components/admin/AdminKosButtons";
+import {
+  getCampusShortLabel,
+  getKosStatusBadgeClass,
+  getKosStatusLabel,
+  getKosTypeBadgeClass,
+  getKosTypeLabel,
+  type KosStatus,
+  type KosType,
+} from "@/lib/kos";
 import {
   AdminWorkspaceShell,
   type AdminQueryState,
@@ -64,6 +74,7 @@ interface AdminSearchParams {
 
 const VALID_TABS: AdminTabKey[] = [
   "listing",
+  "kos",
   "pengguna",
   "rating",
   "donasi",
@@ -71,12 +82,14 @@ const VALID_TABS: AdminTabKey[] = [
   "log",
 ];
 const VALID_LISTING_STATUS = ["aktif", "terjual", "diturunkan"];
+const VALID_KOS_STATUS = ["tersedia", "penuh", "diturunkan"];
 const VALID_ROLES = ["seller", "admin", "super_admin"];
 const VALID_DONATION_STATUS = ["pending", "verified", "rejected"];
 const VALID_FEEDBACK_STATUS = ["baru", "dibaca", "selesai"];
 const VALID_FEEDBACK_CATEGORIES = ["saran", "bug", "pertanyaan", "lainnya"];
 const VALID_LOG_TARGETS = [
   "listing",
+  "kos",
   "profile",
   "rating",
   "donation",
@@ -618,6 +631,234 @@ export default async function AdminPage({
                           nama={s.nama}
                           isActive={sActive}
                           disabled={isProtected}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      );
+    }
+  } else if (tab === "kos") {
+    const validKosStatus = VALID_KOS_STATUS.includes(status) ? status : "semua";
+    hasActiveFilters =
+      Boolean(q) || validKosStatus !== "semua" || kecamatan !== "semua";
+
+    let matchingOwnerIds: string[] = [];
+    if (q) {
+      const { data: matchedOwners } = await supabase
+        .from("profiles")
+        .select("id")
+        .ilike("nama", `%${q}%`)
+        .limit(100);
+      matchingOwnerIds = (matchedOwners ?? []).map((p) => p.id);
+    }
+
+    const buildKosQuery = () => {
+      let qb = supabase
+        .from("kos_listings")
+        .select(
+          "id, owner_id, slug, title, price_monthly, kos_type, address, kecamatan, nearest_campus, status, takedown_reason, created_at",
+          { count: "exact" }
+        );
+
+      if (q) {
+        const safeOr = sanitizePostgrestOrTerm(q);
+        if (matchingOwnerIds.length > 0 && safeOr) {
+          qb = qb.or(
+            `title.ilike.%${safeOr}%,address.ilike.%${safeOr}%,owner_id.in.(${matchingOwnerIds.join(",")})`
+          );
+        } else if (safeOr) {
+          qb = qb.or(`title.ilike.%${safeOr}%,address.ilike.%${safeOr}%`);
+        } else {
+          qb = qb.ilike("title", `%${q}%`);
+        }
+      }
+
+      if (validKosStatus !== "semua") {
+        qb = qb.eq("status", validKosStatus);
+      }
+
+      if (kecamatan !== "semua") {
+        qb = qb.eq("kecamatan", kecamatan);
+      }
+
+      return qb.order("created_at", { ascending: false });
+    };
+
+    const from = (page - 1) * perPage;
+    const to = from + perPage - 1;
+    const initialKosRes = await buildKosQuery().range(from, to);
+    const kosTableMissing = Boolean(initialKosRes.error);
+    let kosItems = initialKosRes.data;
+    const count = kosTableMissing ? 0 : initialKosRes.count;
+
+    totalCount = count ?? 0;
+    const computedPages = Math.max(1, Math.ceil(totalCount / perPage));
+    if (!kosTableMissing && page > computedPages && totalCount > 0) {
+      page = computedPages;
+      const clampedFrom = (page - 1) * perPage;
+      const retry = await buildKosQuery().range(
+        clampedFrom,
+        clampedFrom + perPage - 1
+      );
+      kosItems = retry.data;
+    }
+
+    const pageOwnerIds = Array.from(
+      new Set((kosItems ?? []).map((item) => item.owner_id).filter(Boolean))
+    );
+    const ownerNameMap = new Map<string, string>();
+    if (pageOwnerIds.length > 0) {
+      const { data: ownerProfiles } = await supabase
+        .from("profiles")
+        .select("id, nama")
+        .in("id", pageOwnerIds);
+      for (const op of ownerProfiles ?? []) {
+        ownerNameMap.set(op.id, op.nama);
+      }
+    }
+
+    if (kosTableMissing) {
+      tabContent = (
+        <p className="text-sm text-danger py-4">
+          Tabel kos_listings belum tersedia. Jalankan migrasi 011_kos_listings.sql terlebih dahulu.
+        </p>
+      );
+    } else if (!kosItems || kosItems.length === 0) {
+      tabContent = (
+        <p className="text-sm text-muted py-4">Belum ada info kos terdaftar.</p>
+      );
+    } else {
+      tabContent = (
+        <>
+          {/* Mobile (< 768px): Kartu bertumpuk */}
+          <div className="md:hidden space-y-3">
+            {kosItems.map((item) => {
+              const kosStatus = item.status as KosStatus;
+              const kosType = item.kos_type as KosType;
+              const ownerNama = ownerNameMap.get(item.owner_id) ?? "-";
+
+              return (
+                <article
+                  key={item.id}
+                  className="rounded-[14px] border border-line bg-page p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/kos/${item.slug}`}
+                        className="font-semibold text-ink hover:text-brand-700 break-words"
+                      >
+                        {item.title}
+                      </Link>
+                      <p className="text-xs text-muted mt-0.5">
+                        {ownerNama} • {item.kecamatan} •{" "}
+                        {getCampusShortLabel(item.nearest_campus)}
+                      </p>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${getKosStatusBadgeClass(
+                        kosStatus
+                      )}`}
+                    >
+                      {getKosStatusLabel(kosStatus)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-bold text-brand-700 tabular-nums text-sm">
+                      {formatRupiah(Number(item.price_monthly))}/bulan
+                    </p>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${getKosTypeBadgeClass(
+                        kosType
+                      )}`}
+                    >
+                      {getKosTypeLabel(kosType)}
+                    </span>
+                  </div>
+
+                  {kosStatus === "diturunkan" && item.takedown_reason && (
+                    <p className="text-xs text-danger">
+                      Alasan: {item.takedown_reason}
+                    </p>
+                  )}
+
+                  <AdminKosButtons
+                    kosId={item.id}
+                    title={item.title}
+                    status={kosStatus}
+                    mobileLayout
+                  />
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop (>= 768px): Tabel */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b border-line text-muted text-xs uppercase">
+                  <th className="py-2.5 pr-4">Info Kos</th>
+                  <th className="py-2.5 pr-4">Pemilik</th>
+                  <th className="py-2.5 pr-4">Harga / Bulan</th>
+                  <th className="py-2.5 pr-4">Status</th>
+                  <th className="py-2.5">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line/60">
+                {kosItems.map((item) => {
+                  const kosStatus = item.status as KosStatus;
+                  const kosType = item.kos_type as KosType;
+                  const ownerNama = ownerNameMap.get(item.owner_id) ?? "-";
+
+                  return (
+                    <tr key={item.id}>
+                      <td className="py-3 pr-4 max-w-xs">
+                        <Link
+                          href={`/kos/${item.slug}`}
+                          className="font-semibold text-ink hover:text-brand-700 block truncate"
+                        >
+                          {item.title}
+                        </Link>
+                        <p className="text-xs text-muted truncate">
+                          {getKosTypeLabel(kosType)} • {item.kecamatan} • Dekat{" "}
+                          {getCampusShortLabel(item.nearest_campus)}
+                        </p>
+                        {kosStatus === "diturunkan" && item.takedown_reason && (
+                          <p className="text-[11px] text-danger mt-0.5 truncate">
+                            Alasan: {item.takedown_reason}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3 pr-4 text-xs text-ink">
+                        <p className="font-medium">{ownerNama}</p>
+                        <p className="text-muted">
+                          {formatTanggalId(item.created_at)}
+                        </p>
+                      </td>
+                      <td className="py-3 pr-4 font-bold text-brand-700 tabular-nums whitespace-nowrap">
+                        {formatRupiah(Number(item.price_monthly))}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getKosStatusBadgeClass(
+                            kosStatus
+                          )}`}
+                        >
+                          {getKosStatusLabel(kosStatus)}
+                        </span>
+                      </td>
+                      <td className="py-3">
+                        <AdminKosButtons
+                          kosId={item.id}
+                          title={item.title}
+                          status={kosStatus}
                         />
                       </td>
                     </tr>

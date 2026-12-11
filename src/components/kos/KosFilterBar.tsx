@@ -1,0 +1,284 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { CustomSelect } from "@/components/ui/CustomSelect";
+import {
+  KOS_CAMPUSES,
+  KOS_FACILITIES,
+  KOS_MAX_PRICE_OPTIONS,
+  KOS_SORT_OPTIONS,
+  KOS_TYPE_OPTIONS,
+} from "@/lib/kos";
+import type { KecamatanItem } from "@/lib/types";
+
+interface KosFilterBarProps {
+  kecamatanList: KecamatanItem[];
+  initialFilters: {
+    tipe: string;
+    kecamatan: string;
+    kampus: string;
+    maxHarga: string;
+    fasilitas: string[];
+    urutan: string;
+  };
+}
+
+export function KosFilterBar({
+  kecamatanList,
+  initialFilters,
+}: KosFilterBarProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const [tipe, setTipe] = useState(initialFilters.tipe);
+  const [kecamatan, setKecamatan] = useState(initialFilters.kecamatan);
+  const [kampus, setKampus] = useState(initialFilters.kampus);
+  const [maxHarga, setMaxHarga] = useState(initialFilters.maxHarga);
+  const [urutan, setUrutan] = useState(initialFilters.urutan || "terbaru");
+  const [fasilitas, setFasilitas] = useState<string[]>(
+    initialFilters.fasilitas
+  );
+  const [showAllFacilities, setShowAllFacilities] = useState(false);
+
+  function pushFilters(next: {
+    tipe: string;
+    kecamatan: string;
+    kampus: string;
+    maxHarga: string;
+    fasilitas: string[];
+    urutan: string;
+  }) {
+    const params = new URLSearchParams();
+    if (next.tipe) params.set("tipe", next.tipe);
+    if (next.kecamatan) params.set("kecamatan", next.kecamatan);
+    if (next.kampus) params.set("kampus", next.kampus);
+    if (next.maxHarga) params.set("maxHarga", next.maxHarga);
+    if (next.fasilitas.length > 0) {
+      params.set("fasilitas", next.fasilitas.join(","));
+    }
+    if (next.urutan && next.urutan !== "terbaru") {
+      params.set("urutan", next.urutan);
+    }
+
+    const qs = params.toString();
+    startTransition(() => {
+      router.push(qs ? `/kos?${qs}` : "/kos");
+    });
+  }
+
+  function handleSelectChange(
+    key: "tipe" | "kecamatan" | "kampus" | "maxHarga" | "urutan",
+    val: string
+  ) {
+    const next = {
+      tipe,
+      kecamatan,
+      kampus,
+      maxHarga,
+      fasilitas,
+      urutan,
+      [key]: val,
+    };
+    if (key === "tipe") setTipe(val);
+    if (key === "kecamatan") setKecamatan(val);
+    if (key === "kampus") setKampus(val);
+    if (key === "maxHarga") setMaxHarga(val);
+    if (key === "urutan") setUrutan(val);
+    pushFilters(next);
+  }
+
+  function toggleFacility(facKey: string) {
+    const nextFac = fasilitas.includes(facKey)
+      ? fasilitas.filter((k) => k !== facKey)
+      : [...fasilitas, facKey];
+    setFasilitas(nextFac);
+    pushFilters({
+      tipe,
+      kecamatan,
+      kampus,
+      maxHarga,
+      fasilitas: nextFac,
+      urutan,
+    });
+  }
+
+  function resetAll() {
+    setTipe("");
+    setKecamatan("");
+    setKampus("");
+    setMaxHarga("");
+    setUrutan("terbaru");
+    setFasilitas([]);
+    startTransition(() => {
+      router.push("/kos");
+    });
+  }
+
+  const hasActiveFilter = Boolean(
+    tipe ||
+      kecamatan ||
+      kampus ||
+      maxHarga ||
+      fasilitas.length > 0 ||
+      (urutan && urutan !== "terbaru")
+  );
+
+  const visibleFacilities = showAllFacilities
+    ? KOS_FACILITIES
+    : KOS_FACILITIES.slice(0, 8);
+
+  return (
+    <section
+      aria-label="Saringan Info Kos"
+      className={`rounded-[20px] bg-surface border border-line p-4 md:p-5 space-y-4 transition-opacity duration-150 ${
+        isPending ? "opacity-75" : "opacity-100"
+      }`}
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Tipe Kos
+          </label>
+          <CustomSelect
+            value={tipe}
+            onChange={(val) => handleSelectChange("tipe", val)}
+            placeholder="Semua Tipe"
+            defaultIcon="bi-house-door"
+            options={[
+              { value: "", label: "Semua Tipe", icon: "bi-house-door" },
+              ...KOS_TYPE_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: `Kos ${opt.label}`,
+                icon: opt.icon,
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Kecamatan
+          </label>
+          <CustomSelect
+            value={kecamatan}
+            onChange={(val) => handleSelectChange("kecamatan", val)}
+            placeholder="Semua Kecamatan"
+            defaultIcon="bi-geo-alt"
+            options={[
+              { value: "", label: "Semua Kecamatan", icon: "bi-geo-alt" },
+              ...kecamatanList.map((k) => ({
+                value: k.nama,
+                label: k.nama,
+                icon: "bi-geo-alt",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Kampus Terdekat
+          </label>
+          <CustomSelect
+            value={kampus}
+            onChange={(val) => handleSelectChange("kampus", val)}
+            placeholder="Semua Kampus"
+            defaultIcon="bi-mortarboard"
+            options={[
+              { value: "", label: "Semua Kampus", icon: "bi-mortarboard" },
+              ...KOS_CAMPUSES.map((c) => ({
+                value: c.value,
+                label: c.label,
+                icon: "bi-mortarboard",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Harga Maksimum
+          </label>
+          <CustomSelect
+            value={maxHarga}
+            onChange={(val) => handleSelectChange("maxHarga", val)}
+            placeholder="Semua Harga"
+            defaultIcon="bi-cash"
+            options={KOS_MAX_PRICE_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+              icon: "bi-cash",
+            }))}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Urutkan
+          </label>
+          <CustomSelect
+            value={urutan}
+            onChange={(val) => handleSelectChange("urutan", val)}
+            defaultIcon="bi-arrow-down-up"
+            options={KOS_SORT_OPTIONS.map((opt) => ({
+              value: opt.value,
+              label: opt.label,
+              icon: opt.icon,
+            }))}
+          />
+        </div>
+      </div>
+
+      {/* Fasilitas multi-pilih */}
+      <div className="space-y-2 pt-2 border-t border-line/70">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-muted">
+            Fasilitas
+            {fasilitas.length > 0 ? ` (${fasilitas.length} dipilih)` : ""}
+          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowAllFacilities((prev) => !prev)}
+              className="text-xs font-semibold text-brand-700 hover:underline cursor-pointer"
+            >
+              {showAllFacilities ? "Ringkas" : "Lihat semua fasilitas"}
+            </button>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="text-xs font-semibold text-danger hover:underline cursor-pointer"
+              >
+                Atur Ulang
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {visibleFacilities.map((fac) => {
+            const active = fasilitas.includes(fac.key);
+            return (
+              <button
+                key={fac.key}
+                type="button"
+                onClick={() => toggleFacility(fac.key)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
+                  active
+                    ? "bg-brand-600 text-white border-brand-600"
+                    : "bg-page text-ink border-line hover:border-brand-500"
+                }`}
+              >
+                <i className={`bi ${fac.icon}`} aria-hidden="true" />
+                <span>{fac.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

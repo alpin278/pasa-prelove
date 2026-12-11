@@ -59,6 +59,20 @@ export default async function DashboardLayout({
                 <span>Tambah Barang</span>
               </Link>
               <Link
+                href="/dashboard/kos"
+                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
+              >
+                <i className="bi bi-house-door" aria-hidden="true" />
+                <span>Kos Saya</span>
+              </Link>
+              <Link
+                href="/dashboard/kos/tambah"
+                className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
+              >
+                <i className="bi bi-house-add" aria-hidden="true" />
+                <span>Tambah Kos</span>
+              </Link>
+              <Link
                 href="/dashboard/profil"
                 className="flex items-center gap-2 px-3 py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 whitespace-nowrap"
               >

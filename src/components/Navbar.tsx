@@ -44,6 +44,12 @@ export function Navbar() {
             >
               Jelajah
             </Link>
+            <Link
+              href="/kos"
+              className="text-ink hover:text-brand-700 transition-opacity duration-150"
+            >
+              Kos
+            </Link>
             {!isAdmin && (
               <Link
                 href="/rating"

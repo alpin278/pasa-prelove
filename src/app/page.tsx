@@ -5,11 +5,13 @@ import {
   getHomeFeedSignals,
   getPublicListings,
 } from "@/lib/queries";
+import { getLatestAvailableKos } from "@/lib/kosQueries";
 import { getMobileCategoryLabel, SITE_URL } from "@/lib/constants";
 import { SetupNotice } from "@/components/SetupNotice";
 import { HomeSearchForm } from "@/components/HomeSearchForm";
 import { HomeFeedClientSection } from "@/components/HomeFeedClientSection";
 import { FeedbackBannerSection } from "@/components/FeedbackModal";
+import { KosCard } from "@/components/kos/KosCard";
 
 export const revalidate = 60;
 
@@ -124,6 +126,84 @@ async function HomeFeedSection() {
   );
 }
 
+function HomeKosSkeleton() {
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6 animate-pulse space-y-3">
+      <div className="flex items-center justify-between">
+        <div className="h-6 w-48 rounded bg-line" />
+        <div className="h-4 w-28 rounded bg-line/70" />
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="rounded-[16px] bg-surface border border-line overflow-hidden"
+          >
+            <div className="aspect-[4/3] bg-line/60" />
+            <div className="p-3 space-y-2">
+              <div className="h-5 w-24 rounded bg-line" />
+              <div className="h-4 w-full rounded bg-line/70" />
+              <div className="h-3 w-2/3 rounded bg-line/60" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+async function HomeKosSection() {
+  const kosList = await getLatestAvailableKos(8);
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
+      <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="font-display text-base md:text-xl font-bold text-ink truncate">
+            Kos Terbaru di Padang
+          </h2>
+        </div>
+        <Link
+          href="/kos"
+          className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
+        >
+          Lihat semua kos
+        </Link>
+      </div>
+
+      {kosList.length === 0 ? (
+        <div className="rounded-[16px] bg-surface border border-line p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-[12px] bg-pastel-teal text-brand-700 flex items-center justify-center shrink-0">
+              <i className="bi bi-house-door text-lg" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-display text-sm md:text-base font-bold text-ink">
+                Punya kamar kos kosong di Kota Padang?
+              </p>
+              <p className="text-xs text-muted">
+                Pasang info kos gratis agar mudah ditemukan mahasiswa UNP, Unand, dan pekerja di Padang.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/kos/tambah"
+            className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
+          >
+            Pasang Kos Gratis
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+          {kosList.map((kos) => (
+            <KosCard key={kos.id} kos={kos} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default async function BerandaPage() {
   const categories = await getCategories();
 
@@ -183,10 +263,10 @@ export default async function BerandaPage() {
             </h1>
             <p className="text-xs sm:text-sm md:text-base text-white/90">
               <span className="md:hidden">
-                Jual beli barang preloved di Kota Padang lewat COD aman dan chat WhatsApp langsung.
+                Temukan barang preloved dan info kos Padang langsung lewat WhatsApp tanpa biaya admin.
               </span>
               <span className="hidden md:inline">
-                Pasa Prelove menghubungkan penjual dan pembeli barang preloved di Kota Padang pada 11 kecamatan. Cek langsung, COD aman, dan chat penjual lewat WhatsApp tanpa biaya admin.
+                Pasa Prelove menghubungkan warga untuk jual beli barang preloved dan info kos Padang di 11 kecamatan. Cek langsung, COD aman, dan chat lewat WhatsApp tanpa biaya admin.
               </span>
             </p>
           </div>
@@ -202,6 +282,10 @@ export default async function BerandaPage() {
 
       <Suspense fallback={<HomeFeedSkeleton />}>
         <HomeFeedSection />
+      </Suspense>
+
+      <Suspense fallback={<HomeKosSkeleton />}>
+        <HomeKosSection />
       </Suspense>
 
       {/* Ajakan Jadi Penjual */}
