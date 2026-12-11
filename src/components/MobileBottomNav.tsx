@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CART_UPDATED_EVENT, readCartItems } from "@/lib/cart";
 import { isAuthRoute } from "@/lib/routes";
 import { useClientAuth } from "@/lib/useClientAuth";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
@@ -13,25 +12,11 @@ export function MobileBottomNav() {
   const { isLoggedIn, isAdmin, nama, email, fotoUrl, role } = useClientAuth();
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
-  const [cartCount, setCartCount] = useState(0);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const lastScrollYRef = useRef(0);
   const tickingRef = useRef(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function syncCart() {
-      setCartCount(readCartItems().length);
-    }
-    syncCart();
-    window.addEventListener(CART_UPDATED_EVENT, syncCart);
-    window.addEventListener("storage", syncCart);
-    return () => {
-      window.removeEventListener(CART_UPDATED_EVENT, syncCart);
-      window.removeEventListener("storage", syncCart);
-    };
-  }, []);
 
   // Tutup menu profil saat pindah rute atau saat logout
   useEffect(() => {
@@ -102,7 +87,6 @@ export function MobileBottomNav() {
   const isExploreActive = pathname.startsWith("/jelajah");
   const isKosActive = pathname.startsWith("/kos");
   const isSellActive = pathname.startsWith("/dashboard/tambah");
-  const isCartActive = pathname.startsWith("/keranjang");
   const isProfileActive =
     profileMenuOpen ||
     (pathname.startsWith("/dashboard") && !pathname.startsWith("/dashboard/tambah")) ||
@@ -177,6 +161,14 @@ export function MobileBottomNav() {
                   <span>Kos Saya</span>
                 </Link>
                 <Link
+                  href="/keranjang"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
+                >
+                  <i className="bi bi-cart3 text-brand-700" aria-hidden="true" />
+                  <span>Keranjang Minat</span>
+                </Link>
+                <Link
                   href="/dashboard/profil"
                   onClick={() => setProfileMenuOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
@@ -211,7 +203,7 @@ export function MobileBottomNav() {
         }`}
         style={{ bottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <div className="h-16 rounded-[999px] bg-surface/95 backdrop-blur-[4px] border border-line shadow-[0_8px_22px_rgba(23,50,58,0.12)] px-1.5 grid grid-cols-6 items-center">
+        <div className="h-16 rounded-[999px] bg-surface/95 backdrop-blur-[4px] border border-line shadow-[0_8px_22px_rgba(23,50,58,0.12)] px-1.5 grid grid-cols-5 items-center">
           {/* 1. Beranda */}
           <Link
             href="/"
@@ -252,27 +244,7 @@ export function MobileBottomNav() {
             <span className="text-[10px] leading-none">Jelajah</span>
           </Link>
 
-          {/* 3. Kos */}
-          <Link
-            href="/kos"
-            className={`min-h-[44px] min-w-[40px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-0.5 transition-opacity duration-150 ${
-              isKosActive ? "text-brand-700 font-semibold" : "text-muted"
-            }`}
-          >
-            <span
-              className={`px-2 py-0.5 rounded-full inline-flex items-center justify-center ${
-                isKosActive ? "bg-pastel-teal/80" : ""
-              }`}
-            >
-              <i
-                className={`bi ${isKosActive ? "bi-house-door-fill" : "bi-house-door"} text-[17px]`}
-                aria-hidden="true"
-              />
-            </span>
-            <span className="text-[10px] leading-none">Kos</span>
-          </Link>
-
-          {/* 3. Jual */}
+          {/* 3. Jual (tengah) */}
           <Link
             href={sellHref}
             aria-label="Jual barang"
@@ -299,29 +271,24 @@ export function MobileBottomNav() {
             </span>
           </Link>
 
-          {/* 4. Keranjang */}
+          {/* 4. Kos */}
           <Link
-            href="/keranjang"
-            className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-1 transition-opacity duration-150 ${
-              isCartActive ? "text-brand-700 font-semibold" : "text-muted"
+            href="/kos"
+            className={`min-h-[44px] min-w-[40px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-0.5 transition-opacity duration-150 ${
+              isKosActive ? "text-brand-700 font-semibold" : "text-muted"
             }`}
           >
             <span
-              className={`relative px-2.5 py-0.5 rounded-full inline-flex items-center justify-center ${
-                isCartActive ? "bg-pastel-teal/80" : ""
+              className={`px-2 py-0.5 rounded-full inline-flex items-center justify-center ${
+                isKosActive ? "bg-pastel-teal/80" : ""
               }`}
             >
               <i
-                className={`bi ${isCartActive ? "bi-cart-fill" : "bi-cart3"} text-[18px]`}
+                className={`bi ${isKosActive ? "bi-house-door-fill" : "bi-house-door"} text-[17px]`}
                 aria-hidden="true"
               />
-              {cartCount > 0 && (
-                <span className="absolute -top-0.5 right-1 min-w-[16px] h-4 px-1 rounded-full bg-accent-pink text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums">
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
-              )}
             </span>
-            <span className="text-[10px] leading-none">Keranjang</span>
+            <span className="text-[10px] leading-none">Kos</span>
           </Link>
 
           {/* 5. Profil (buka Menu Profil saat login, atau ke /masuk saat tamu) */}

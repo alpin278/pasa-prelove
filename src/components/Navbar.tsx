@@ -8,6 +8,7 @@ import { isAuthRoute } from "@/lib/routes";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SupportNavButton } from "@/components/SupportNavButton";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
+import { CART_UPDATED_EVENT, readCartItems } from "@/lib/cart";
 
 function navLinkClass(active: boolean) {
   return `relative py-1 transition-colors duration-150 ${
@@ -21,11 +22,25 @@ export function Navbar() {
   const pathname = usePathname();
   const { isLoggedIn, nama, email, fotoUrl, role, isAdmin } = useClientAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    function syncCart() {
+      setCartCount(readCartItems().length);
+    }
+    syncCart();
+    window.addEventListener(CART_UPDATED_EVENT, syncCart);
+    window.addEventListener("storage", syncCart);
+    return () => {
+      window.removeEventListener(CART_UPDATED_EVENT, syncCart);
+      window.removeEventListener("storage", syncCart);
+    };
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -89,11 +104,16 @@ export function Navbar() {
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {!isAdmin && (
             <Link
-              href="/jelajah"
-              className="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[12px] border border-line text-ink shrink-0"
-              aria-label="Jelajah barang"
+              href="/keranjang"
+              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[12px] border border-line text-ink shrink-0"
+              aria-label="Keranjang minat"
             >
-              <i className="bi bi-search text-xs sm:text-sm" aria-hidden="true" />
+              <i className="bi bi-cart3 text-xs sm:text-sm" aria-hidden="true" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-accent-pink text-white text-[9px] font-bold inline-flex items-center justify-center tabular-nums">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </Link>
           )}
 
