@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireSeller } from "@/lib/auth";
 import { formatRupiah, formatTanggalId } from "@/lib/constants";
 import {
+  formatKosAvailability,
   getCampusShortLabel,
   getKosStatusBadgeClass,
   getKosStatusLabel,
@@ -173,6 +174,33 @@ export default async function DashboardKosPage() {
                           /bulan
                         </span>
                       </p>
+                      {formatKosAvailability({
+                        rooms_total:
+                          item.rooms_total !== null &&
+                          item.rooms_total !== undefined
+                            ? Number(item.rooms_total)
+                            : null,
+                        rooms_available:
+                          item.rooms_available !== null &&
+                          item.rooms_available !== undefined
+                            ? Number(item.rooms_available)
+                            : null,
+                      }) && (
+                        <p className="text-xs font-medium text-brand-700">
+                          {formatKosAvailability({
+                            rooms_total:
+                              item.rooms_total !== null &&
+                              item.rooms_total !== undefined
+                                ? Number(item.rooms_total)
+                                : null,
+                            rooms_available:
+                              item.rooms_available !== null &&
+                              item.rooms_available !== undefined
+                                ? Number(item.rooms_available)
+                                : null,
+                          })}
+                        </p>
+                      )}
                     </div>
 
                     <p className="text-xs text-muted">
@@ -190,6 +218,18 @@ export default async function DashboardKosPage() {
                       slug={item.slug}
                       title={item.title}
                       status={status}
+                      roomsAvailable={
+                        item.rooms_available !== null &&
+                        item.rooms_available !== undefined
+                          ? Number(item.rooms_available)
+                          : null
+                      }
+                      roomsTotal={
+                        item.rooms_total !== null &&
+                        item.rooms_total !== undefined
+                          ? Number(item.rooms_total)
+                          : null
+                      }
                     />
                   </div>
                 </div>

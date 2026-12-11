@@ -33,6 +33,9 @@ export interface KosListing {
   photos: string[];
   status: KosStatus;
   takedown_reason: string | null;
+  rooms_total: number | null;
+  rooms_available: number | null;
+  availability_updated_at: string;
   created_at: string;
   updated_at: string;
 }
@@ -153,6 +156,55 @@ export function getKosStatusBadgeClass(status: KosStatus): string {
     case "diturunkan":
       return "bg-danger/15 text-danger";
   }
+}
+
+/**
+ * Teks ketersediaan kamar dari data sisa kamar pemilik.
+ * Mengembalikan null bila pemilik belum mengisi sisa kamar,
+ * sehingga tampilan memakai lencana status lama.
+ */
+export function formatKosAvailability(
+  kos: Pick<KosListing, "rooms_total" | "rooms_available">
+): string | null {
+  if (kos.rooms_available === null || kos.rooms_available === undefined) {
+    return null;
+  }
+  if (kos.rooms_available <= 0) {
+    return "Penuh";
+  }
+  if (
+    kos.rooms_total !== null &&
+    kos.rooms_total !== undefined &&
+    kos.rooms_total > 0
+  ) {
+    return `Sisa ${kos.rooms_available} dari ${kos.rooms_total} kamar`;
+  }
+  return `Sisa ${kos.rooms_available} kamar`;
+}
+
+/**
+ * Label relatif waktu pembaruan ketersediaan, dihitung per hari kalender Asia/Jakarta.
+ * Contoh hasil: "Diperbarui hari ini", "Diperbarui kemarin", "Diperbarui 5 hari lalu".
+ */
+export function relativeUpdatedLabel(iso: string): string {
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return "";
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const toDayNumber = (d: Date): number => {
+    const [y, m, day] = fmt.format(d).split("-").map(Number);
+    return Date.UTC(y, m - 1, day);
+  };
+  const diffDays = Math.round(
+    (toDayNumber(new Date()) - toDayNumber(then)) / 86_400_000
+  );
+  if (diffDays <= 0) return "Diperbarui hari ini";
+  if (diffDays === 1) return "Diperbarui kemarin";
+  return `Diperbarui ${diffDays} hari lalu`;
 }
 
 function isValidCoordinate(lat: number, lng: number): boolean {
@@ -303,12 +355,15 @@ export function kosMapOpenUrl(
  */
 export function kosWhatsAppUrl(
   kos: Pick<KosListing, "title" | "price_monthly" | "whatsapp" | "slug">,
-  customUrl?: string
+  customUrl?: string,
+  opts?: { full?: boolean }
 ): string {
   const phone = normalizeWhatsapp(kos.whatsapp);
   const url = customUrl ?? `${SITE_URL}/kos/${kos.slug}`;
   const harga = formatRupiah(kos.price_monthly);
-  const message = `Halo, saya melihat kos ${kos.title} (${harga}/bulan) di Pasa Prelove, apakah masih tersedia? ${url}`;
+  const message = opts?.full
+    ? `Halo, saya melihat kos ${kos.title} (${harga}/bulan) di Pasa Prelove. Kamarnya sedang penuh, apakah ada kamar yang akan kosong dalam waktu dekat atau bisa masuk daftar tunggu? ${url}`
+    : `Halo, saya melihat kos ${kos.title} (${harga}/bulan) di Pasa Prelove, apakah masih tersedia? ${url}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 

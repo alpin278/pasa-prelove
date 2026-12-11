@@ -39,6 +39,8 @@ export interface KosMutationInput {
   rules: string;
   whatsapp: string;
   photos: string[];
+  roomsTotal?: number | null;
+  roomsAvailable?: number | null;
 }
 
 export interface KosActionResult {
@@ -46,6 +48,7 @@ export interface KosActionResult {
   error?: string;
   kosId?: string;
   slug?: string;
+  roomsAvailable?: number;
 }
 
 function extractKosStoragePath(pathOrUrl: string): string | null {
@@ -208,6 +211,81 @@ function validateKosInput(input: KosMutationInput): {
   };
 }
 
+function parseAvailability(input: KosMutationInput): {
+  error: string | null;
+  roomsTotal: number | null;
+  roomsAvailable: number | null;
+} {
+  let roomsTotal: number | null = null;
+  let roomsAvailable: number | null = null;
+
+  if (input.roomsTotal !== null && input.roomsTotal !== undefined) {
+    if (!Number.isFinite(input.roomsTotal) || Math.trunc(input.roomsTotal) < 1) {
+      return {
+        error: "Jumlah kamar total minimal 1.",
+        roomsTotal: null,
+        roomsAvailable: null,
+      };
+    }
+    roomsTotal = Math.trunc(input.roomsTotal);
+  }
+
+  if (input.roomsAvailable !== null && input.roomsAvailable !== undefined) {
+    if (
+      !Number.isFinite(input.roomsAvailable) ||
+      Math.trunc(input.roomsAvailable) < 0
+    ) {
+      return {
+        error: "Sisa kamar kosong tidak boleh negatif.",
+        roomsTotal: null,
+        roomsAvailable: null,
+      };
+    }
+    roomsAvailable = Math.trunc(input.roomsAvailable);
+  }
+
+  if (
+    roomsTotal !== null &&
+    roomsAvailable !== null &&
+    roomsAvailable > roomsTotal
+  ) {
+    return {
+      error: "Sisa kamar kosong tidak boleh melebihi jumlah kamar total.",
+      roomsTotal: null,
+      roomsAvailable: null,
+    };
+  }
+
+  return { error: null, roomsTotal, roomsAvailable };
+}
+
+function syncStatusFromAvailability(
+  current: KosStatus,
+  roomsAvailable: number | null
+): KosStatus {
+  if (current === "diturunkan") return current;
+  if (roomsAvailable === null) return current;
+  return roomsAvailable <= 0 ? "penuh" : "tersedia";
+}
+
+/**
+ * Mendeteksi galat kolom ketersediaan yang belum ada (migrasi 012 belum diterapkan),
+ * supaya simpan kos tetap jalan sebelum migrasi masuk.
+ */
+function isMissingAvailabilityColumn(
+  error: { message?: string; code?: string } | null
+): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return (
+    error.code === "PGRST204" ||
+    error.code === "42703" ||
+    msg.includes("rooms_total") ||
+    msg.includes("rooms_available") ||
+    msg.includes("availability_updated_at")
+  );
+}
+
 function revalidateKosRoutes(slug?: string | null) {
   revalidatePath("/");
   revalidatePath("/kos");
@@ -229,6 +307,11 @@ export async function createKosAction(
   const check = validateKosInput(input);
   if (check.error) {
     return { ok: false, error: check.error };
+  }
+
+  const availability = parseAvailability(input);
+  if (availability.error) {
+    return { ok: false, error: availability.error };
   }
 
   const supabase = await createClient();
@@ -256,32 +339,53 @@ export async function createKosAction(
   }
 
   const slug = generateKosSlug(input.title.trim());
+  const initialStatus = syncStatusFromAvailability(
+    "tersedia",
+    availability.roomsAvailable
+  );
 
-  const { data: created, error: createError } = await supabase
+  const basePayload = {
+    owner_id: user.id,
+    slug,
+    title: input.title.trim(),
+    description: (input.description ?? "").trim(),
+    price_monthly: Math.round(input.price_monthly),
+    kos_type: input.kos_type,
+    address: input.address.trim(),
+    kecamatan: input.kecamatan,
+    nearest_campus: check.cleanCampus,
+    latitude: check.resolvedLat,
+    longitude: check.resolvedLng,
+    google_maps_url: check.cleanMapsUrl,
+    facilities: check.cleanFacilities,
+    bathroom: input.bathroom === "dalam" ? "dalam" : "luar",
+    electricity: input.electricity === "token" ? "token" : "termasuk",
+    rules: (input.rules ?? "").trim(),
+    whatsapp: check.normalizedWhatsapp,
+    photos: input.photos.map((p) => p.trim()).filter(Boolean),
+    status: initialStatus,
+  };
+
+  let { data: created, error: createError } = await supabase
     .from("kos_listings")
     .insert({
-      owner_id: user.id,
-      slug,
-      title: input.title.trim(),
-      description: (input.description ?? "").trim(),
-      price_monthly: Math.round(input.price_monthly),
-      kos_type: input.kos_type,
-      address: input.address.trim(),
-      kecamatan: input.kecamatan,
-      nearest_campus: check.cleanCampus,
-      latitude: check.resolvedLat,
-      longitude: check.resolvedLng,
-      google_maps_url: check.cleanMapsUrl,
-      facilities: check.cleanFacilities,
-      bathroom: input.bathroom === "dalam" ? "dalam" : "luar",
-      electricity: input.electricity === "token" ? "token" : "termasuk",
-      rules: (input.rules ?? "").trim(),
-      whatsapp: check.normalizedWhatsapp,
-      photos: input.photos.map((p) => p.trim()).filter(Boolean),
-      status: "tersedia",
+      ...basePayload,
+      rooms_total: availability.roomsTotal,
+      rooms_available: availability.roomsAvailable,
+      availability_updated_at: new Date().toISOString(),
     })
     .select("id, slug")
     .single();
+
+  if (createError && isMissingAvailabilityColumn(createError)) {
+    const retry = await supabase
+      .from("kos_listings")
+      .insert(basePayload)
+      .select("id, slug")
+      .single();
+    created = retry.data;
+    createError = retry.error;
+  }
 
   if (createError || !created) {
     return {
@@ -305,6 +409,11 @@ export async function updateKosAction(
   const check = validateKosInput(input);
   if (check.error) {
     return { ok: false, error: check.error };
+  }
+
+  const availability = parseAvailability(input);
+  if (availability.error) {
+    return { ok: false, error: availability.error };
   }
 
   const supabase = await createClient();
@@ -333,28 +442,50 @@ export async function updateKosAction(
     };
   }
 
-  const { error: updateError } = await supabase
+  const nextStatus = syncStatusFromAvailability(
+    existing.status as KosStatus,
+    availability.roomsAvailable
+  );
+
+  const baseUpdate = {
+    title: input.title.trim(),
+    description: (input.description ?? "").trim(),
+    price_monthly: Math.round(input.price_monthly),
+    kos_type: input.kos_type,
+    address: input.address.trim(),
+    kecamatan: input.kecamatan,
+    nearest_campus: check.cleanCampus,
+    latitude: check.resolvedLat,
+    longitude: check.resolvedLng,
+    google_maps_url: check.cleanMapsUrl,
+    facilities: check.cleanFacilities,
+    bathroom: input.bathroom === "dalam" ? "dalam" : "luar",
+    electricity: input.electricity === "token" ? "token" : "termasuk",
+    rules: (input.rules ?? "").trim(),
+    whatsapp: check.normalizedWhatsapp,
+    photos: input.photos.map((p) => p.trim()).filter(Boolean),
+    status: nextStatus,
+  };
+
+  let { error: updateError } = await supabase
     .from("kos_listings")
     .update({
-      title: input.title.trim(),
-      description: (input.description ?? "").trim(),
-      price_monthly: Math.round(input.price_monthly),
-      kos_type: input.kos_type,
-      address: input.address.trim(),
-      kecamatan: input.kecamatan,
-      nearest_campus: check.cleanCampus,
-      latitude: check.resolvedLat,
-      longitude: check.resolvedLng,
-      google_maps_url: check.cleanMapsUrl,
-      facilities: check.cleanFacilities,
-      bathroom: input.bathroom === "dalam" ? "dalam" : "luar",
-      electricity: input.electricity === "token" ? "token" : "termasuk",
-      rules: (input.rules ?? "").trim(),
-      whatsapp: check.normalizedWhatsapp,
-      photos: input.photos.map((p) => p.trim()).filter(Boolean),
+      ...baseUpdate,
+      rooms_total: availability.roomsTotal,
+      rooms_available: availability.roomsAvailable,
+      availability_updated_at: new Date().toISOString(),
     })
     .eq("id", kosId)
     .eq("owner_id", user.id);
+
+  if (updateError && isMissingAvailabilityColumn(updateError)) {
+    const retry = await supabase
+      .from("kos_listings")
+      .update(baseUpdate)
+      .eq("id", kosId)
+      .eq("owner_id", user.id);
+    updateError = retry.error;
+  }
 
   if (updateError) {
     return { ok: false, error: updateError.message };
@@ -414,6 +545,94 @@ export async function setKosStatusAction(
 
   revalidateKosRoutes(existing.slug);
   return { ok: true, kosId, slug: existing.slug };
+}
+
+export async function updateKosAvailabilityAction(
+  kosId: string,
+  roomsAvailable: number
+): Promise<KosActionResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: "Supabase belum dikonfigurasi." };
+  }
+
+  if (!Number.isFinite(roomsAvailable) || Math.trunc(roomsAvailable) < 0) {
+    return { ok: false, error: "Sisa kamar kosong tidak boleh negatif." };
+  }
+  const nextAvailable = Math.trunc(roomsAvailable);
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Anda harus masuk terlebih dahulu." };
+  }
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("kos_listings")
+    .select("id, owner_id, slug, status, rooms_total")
+    .eq("id", kosId)
+    .single();
+
+  if (fetchError && isMissingAvailabilityColumn(fetchError)) {
+    return {
+      ok: false,
+      error:
+        "Fitur sisa kamar belum aktif, migrasi ketersediaan kos belum diterapkan.",
+    };
+  }
+
+  if (!existing || existing.owner_id !== user.id) {
+    return { ok: false, error: "Data kos tidak ditemukan atau bukan milik Anda." };
+  }
+
+  if (existing.status === "diturunkan") {
+    return {
+      ok: false,
+      error: "Kos yang diturunkan admin tidak dapat diubah ketersediaannya.",
+    };
+  }
+
+  if (
+    existing.rooms_total !== null &&
+    existing.rooms_total !== undefined &&
+    nextAvailable > Number(existing.rooms_total)
+  ) {
+    return {
+      ok: false,
+      error: `Sisa kamar kosong maksimal ${existing.rooms_total} sesuai jumlah kamar total.`,
+    };
+  }
+
+  const nextStatus = syncStatusFromAvailability(
+    existing.status as KosStatus,
+    nextAvailable
+  );
+
+  const { error } = await supabase
+    .from("kos_listings")
+    .update({
+      rooms_available: nextAvailable,
+      status: nextStatus,
+      availability_updated_at: new Date().toISOString(),
+    })
+    .eq("id", kosId)
+    .eq("owner_id", user.id);
+
+  if (error) {
+    if (isMissingAvailabilityColumn(error)) {
+      return {
+        ok: false,
+        error:
+          "Fitur sisa kamar belum aktif, migrasi ketersediaan kos belum diterapkan.",
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidateKosRoutes(existing.slug);
+  return { ok: true, kosId, slug: existing.slug, roomsAvailable: nextAvailable };
 }
 
 export async function deleteKosAction(kosId: string): Promise<KosActionResult> {

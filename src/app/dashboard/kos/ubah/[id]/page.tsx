@@ -97,6 +97,15 @@ export default async function UbahKosPage({
                 : "termasuk") as KosElectricity,
               rules: kos.rules ?? "",
               whatsapp: kos.whatsapp,
+              rooms_total:
+                kos.rooms_total !== null && kos.rooms_total !== undefined
+                  ? Number(kos.rooms_total)
+                  : null,
+              rooms_available:
+                kos.rooms_available !== null &&
+                kos.rooms_available !== undefined
+                  ? Number(kos.rooms_available)
+                  : null,
               photos: Array.isArray(kos.photos) ? kos.photos.map(String) : [],
             }}
           />

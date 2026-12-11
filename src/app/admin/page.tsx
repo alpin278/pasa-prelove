@@ -20,6 +20,7 @@ import {
 import { AdminKosButtons } from "@/components/admin/AdminKosButtons";
 import {
   getCampusShortLabel,
+  formatKosAvailability,
   getKosStatusBadgeClass,
   getKosStatusLabel,
   getKosTypeBadgeClass,
@@ -657,13 +658,14 @@ export default async function AdminPage({
       matchingOwnerIds = (matchedOwners ?? []).map((p) => p.id);
     }
 
-    const buildKosQuery = () => {
+    const buildKosQuery = (withRooms = true) => {
+      const selectCols = withRooms
+        ? "id, owner_id, slug, title, price_monthly, kos_type, address, kecamatan, nearest_campus, status, takedown_reason, rooms_total, rooms_available, created_at"
+        : "id, owner_id, slug, title, price_monthly, kos_type, address, kecamatan, nearest_campus, status, takedown_reason, created_at";
+      // Tipe select dilonggarkan karena kolom sisa kamar bisa belum ada sebelum migrasi 012
       let qb = supabase
         .from("kos_listings")
-        .select(
-          "id, owner_id, slug, title, price_monthly, kos_type, address, kecamatan, nearest_campus, status, takedown_reason, created_at",
-          { count: "exact" }
-        );
+        .select(selectCols as "*", { count: "exact" });
 
       if (q) {
         const safeOr = sanitizePostgrestOrTerm(q);
@@ -691,7 +693,13 @@ export default async function AdminPage({
 
     const from = (page - 1) * perPage;
     const to = from + perPage - 1;
-    const initialKosRes = await buildKosQuery().range(from, to);
+    let kosWithRooms = true;
+    let initialKosRes = await buildKosQuery().range(from, to);
+    if (initialKosRes.error) {
+      // Kolom sisa kamar mungkin belum ada bila migrasi 012 belum diterapkan
+      kosWithRooms = false;
+      initialKosRes = await buildKosQuery(false).range(from, to);
+    }
     const kosTableMissing = Boolean(initialKosRes.error);
     let kosItems = initialKosRes.data;
     const count = kosTableMissing ? 0 : initialKosRes.count;
@@ -701,7 +709,7 @@ export default async function AdminPage({
     if (!kosTableMissing && page > computedPages && totalCount > 0) {
       page = computedPages;
       const clampedFrom = (page - 1) * perPage;
-      const retry = await buildKosQuery().range(
+      const retry = await buildKosQuery(kosWithRooms).range(
         clampedFrom,
         clampedFrom + perPage - 1
       );
@@ -773,6 +781,31 @@ export default async function AdminPage({
                     <p className="font-bold text-brand-700 tabular-nums text-sm">
                       {formatRupiah(Number(item.price_monthly))}/bulan
                     </p>
+                    {formatKosAvailability({
+                      rooms_total:
+                        "rooms_total" in item && item.rooms_total !== null
+                          ? Number(item.rooms_total)
+                          : null,
+                      rooms_available:
+                        "rooms_available" in item &&
+                        item.rooms_available !== null
+                          ? Number(item.rooms_available)
+                          : null,
+                    }) && (
+                      <span className="text-xs font-medium text-brand-700">
+                        {formatKosAvailability({
+                          rooms_total:
+                            "rooms_total" in item && item.rooms_total !== null
+                              ? Number(item.rooms_total)
+                              : null,
+                          rooms_available:
+                            "rooms_available" in item &&
+                            item.rooms_available !== null
+                              ? Number(item.rooms_available)
+                              : null,
+                        })}
+                      </span>
+                    )}
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${getKosTypeBadgeClass(
                         kosType
@@ -807,6 +840,7 @@ export default async function AdminPage({
                   <th className="py-2.5 pr-4">Info Kos</th>
                   <th className="py-2.5 pr-4">Pemilik</th>
                   <th className="py-2.5 pr-4">Harga / Bulan</th>
+                  <th className="py-2.5 pr-4">Sisa Kamar</th>
                   <th className="py-2.5 pr-4">Status</th>
                   <th className="py-2.5">Aksi</th>
                 </tr>
@@ -844,6 +878,19 @@ export default async function AdminPage({
                       </td>
                       <td className="py-3 pr-4 font-bold text-brand-700 tabular-nums whitespace-nowrap">
                         {formatRupiah(Number(item.price_monthly))}
+                      </td>
+                      <td className="py-3 pr-4 text-xs font-medium text-ink whitespace-nowrap">
+                        {formatKosAvailability({
+                          rooms_total:
+                            "rooms_total" in item && item.rooms_total !== null
+                              ? Number(item.rooms_total)
+                              : null,
+                          rooms_available:
+                            "rooms_available" in item &&
+                            item.rooms_available !== null
+                              ? Number(item.rooms_available)
+                              : null,
+                        }) ?? "-"}
                       </td>
                       <td className="py-3 pr-4">
                         <span

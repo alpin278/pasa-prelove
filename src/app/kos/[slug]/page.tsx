@@ -8,12 +8,14 @@ import {
 } from "@/lib/constants";
 import {
   KOS_FACILITY_MAP,
+  formatKosAvailability,
   getCampusShortLabel,
   getKosTypeBadgeClass,
   getKosTypeLabel,
   kosMapEmbedUrl,
   kosMapOpenUrl,
   kosWhatsAppUrl,
+  relativeUpdatedLabel,
 } from "@/lib/kos";
 import { getKosBySlug, resolveKosPhotoUrl } from "@/lib/kosQueries";
 import { ListingGallery } from "@/components/ListingGallery";
@@ -98,8 +100,9 @@ export default async function DetailKosPage({
   }));
 
   const isAvailable = kos.status === "tersedia";
+  const availabilityLabel = formatKosAvailability(kos);
   const canonicalUrl = `${SITE_URL}/kos/${kos.slug}`;
-  const waUrl = kosWhatsAppUrl(kos, canonicalUrl);
+  const waUrl = kosWhatsAppUrl(kos, canonicalUrl, { full: !isAvailable });
   const embedMapUrl = kosMapEmbedUrl(kos);
   const openMapUrl = kosMapOpenUrl(kos);
 
@@ -176,7 +179,7 @@ export default async function DetailKosPage({
               </span>
               {isAvailable ? (
                 <span className="px-2.5 py-1 rounded-full bg-pastel-green text-ink text-xs font-semibold">
-                  Tersedia
+                  {availabilityLabel ?? "Tersedia"}
                 </span>
               ) : (
                 <span className="px-2.5 py-1 rounded-full bg-line text-muted text-xs font-semibold">
@@ -242,6 +245,30 @@ export default async function DetailKosPage({
               </div>
             </div>
 
+            {/* Kotak Ketersediaan Kamar */}
+            <div className="rounded-[12px] bg-page border border-line p-3.5 space-y-1">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <i
+                  className={`bi ${isAvailable ? "bi-door-open" : "bi-door-closed"} text-brand-700`}
+                  aria-hidden="true"
+                />
+                <span>
+                  {availabilityLabel ??
+                    (isAvailable ? "Kamar tersedia" : "Kamar penuh")}
+                </span>
+              </p>
+              <p className="text-[11px] text-muted">
+                {kos.rooms_total
+                  ? `${kos.rooms_total} kamar total. `
+                  : ""}
+                {relativeUpdatedLabel(kos.availability_updated_at)}
+                {kos.rooms_available === null ||
+                kos.rooms_available === undefined
+                  ? ". Pemilik belum mengisi sisa kamar, tanyakan langsung via WhatsApp."
+                  : ""}
+              </p>
+            </div>
+
             {/* Tombol WhatsApp Utama */}
             <div className="space-y-2.5 pt-1">
               <a
@@ -253,8 +280,8 @@ export default async function DetailKosPage({
                 <i className="bi bi-whatsapp text-base" aria-hidden="true" />
                 <span>
                   {isAvailable
-                    ? "Tanya Kos via WhatsApp"
-                    : "Tanya Ketersediaan via WhatsApp"}
+                    ? "Chat Pemilik via WhatsApp"
+                    : "Tanya Kamar Berikutnya"}
                 </span>
               </a>
 

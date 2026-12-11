@@ -12,6 +12,7 @@ export interface KosPublicFilters {
   maxHarga?: string;
   fasilitas?: string[];
   urutan?: string;
+  onlyAvailable?: boolean;
   limit?: number;
 }
 
@@ -108,6 +109,17 @@ function normalizeKosRow(raw: Record<string, unknown>): KosListing {
         ? "diturunkan"
         : "tersedia",
     takedown_reason: (raw.takedown_reason as string | null) ?? null,
+    rooms_total:
+      raw.rooms_total !== null && raw.rooms_total !== undefined
+        ? Number(raw.rooms_total)
+        : null,
+    rooms_available:
+      raw.rooms_available !== null && raw.rooms_available !== undefined
+        ? Number(raw.rooms_available)
+        : null,
+    availability_updated_at: String(
+      raw.availability_updated_at ?? raw.updated_at ?? raw.created_at ?? ""
+    ),
     created_at: String(raw.created_at),
     updated_at: String(raw.updated_at),
   };
@@ -123,6 +135,11 @@ export async function getPublicKosListings(
     .from("kos_listings")
     .select("*")
     .in("status", ["tersedia", "penuh"]);
+
+  if (filters.onlyAvailable) {
+    // Status tersinkron dengan sisa kamar: 0 menjadi penuh, di atas 0 menjadi tersedia
+    query = query.eq("status", "tersedia");
+  }
 
   if (
     filters.tipe &&

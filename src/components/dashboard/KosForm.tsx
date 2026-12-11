@@ -58,6 +58,8 @@ interface KosFormProps {
     rules: string;
     whatsapp: string;
     photos: string[];
+    rooms_total?: number | null;
+    rooms_available?: number | null;
   };
 }
 
@@ -115,6 +117,17 @@ export function KosForm({
   const [rules, setRules] = useState(initialData?.rules ?? "");
   const [whatsapp, setWhatsapp] = useState(
     initialData?.whatsapp ?? defaultWhatsapp ?? ""
+  );
+  const [roomsTotal, setRoomsTotal] = useState(
+    initialData?.rooms_total !== null && initialData?.rooms_total !== undefined
+      ? String(initialData.rooms_total)
+      : ""
+  );
+  const [roomsAvailable, setRoomsAvailable] = useState(
+    initialData?.rooms_available !== null &&
+      initialData?.rooms_available !== undefined
+      ? String(initialData.rooms_available)
+      : ""
   );
 
   const [photos, setPhotos] = useState<PhotoItem[]>(
@@ -298,6 +311,33 @@ export function KosForm({
       return;
     }
 
+    const parsedRoomsTotal =
+      roomsTotal.trim() === "" ? null : Number(roomsTotal);
+    const parsedRoomsAvailable =
+      roomsAvailable.trim() === "" ? null : Number(roomsAvailable);
+    if (
+      parsedRoomsTotal !== null &&
+      (!Number.isInteger(parsedRoomsTotal) || parsedRoomsTotal < 1)
+    ) {
+      setError("Jumlah kamar total minimal 1, atau kosongkan bila belum tahu.");
+      return;
+    }
+    if (
+      parsedRoomsAvailable !== null &&
+      (!Number.isInteger(parsedRoomsAvailable) || parsedRoomsAvailable < 0)
+    ) {
+      setError("Sisa kamar kosong tidak boleh negatif.");
+      return;
+    }
+    if (
+      parsedRoomsTotal !== null &&
+      parsedRoomsAvailable !== null &&
+      parsedRoomsAvailable > parsedRoomsTotal
+    ) {
+      setError("Sisa kamar kosong tidak boleh melebihi jumlah kamar total.");
+      return;
+    }
+
     const normalizedWa = normalizeWhatsapp(whatsapp);
     if (!isValidWhatsapp(normalizedWa)) {
       setError(
@@ -330,6 +370,8 @@ export function KosForm({
         rules: rules.trim(),
         whatsapp: normalizedWa,
         photos: photos.map((p) => p.storagePath),
+        roomsTotal: parsedRoomsTotal,
+        roomsAvailable: parsedRoomsAvailable,
       };
 
       const result =
@@ -529,6 +571,54 @@ export function KosForm({
           />
           <p className="text-[11px] text-muted mt-1">
             Otomatis dinormalisasi ke format 62 saat disimpan.
+          </p>
+        </div>
+      </div>
+
+      {/* Ketersediaan Kamar */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label
+            htmlFor="kos-rooms-total"
+            className="block text-sm font-semibold text-ink mb-1"
+          >
+            Jumlah Kamar (Total)
+          </label>
+          <input
+            id="kos-rooms-total"
+            type="number"
+            min={1}
+            inputMode="numeric"
+            value={roomsTotal}
+            onChange={(e) => setRoomsTotal(e.target.value)}
+            placeholder="Contoh: 12"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <p className="text-[11px] text-muted mt-1">
+            Total kamar yang disewakan. Kosongkan bila belum tahu.
+          </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="kos-rooms-available"
+            className="block text-sm font-semibold text-ink mb-1"
+          >
+            Sisa Kamar Kosong
+          </label>
+          <input
+            id="kos-rooms-available"
+            type="number"
+            min={0}
+            inputMode="numeric"
+            value={roomsAvailable}
+            onChange={(e) => setRoomsAvailable(e.target.value)}
+            placeholder="Contoh: 3"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <p className="text-[11px] text-muted mt-1">
+            Kamar yang masih kosong saat ini. Status menjadi Penuh otomatis
+            bila 0, dan bisa diubah cepat dari dashboard.
           </p>
         </div>
       </div>

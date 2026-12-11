@@ -16,6 +16,7 @@ interface KosSearchParams {
   maxHarga?: string;
   fasilitas?: string;
   urutan?: string;
+  tersedia?: string;
 }
 
 export const metadata: Metadata = {
@@ -66,6 +67,7 @@ export default async function KosListPage({
     .split(",")
     .map((f) => f.trim())
     .filter(Boolean);
+  const onlyAvailable = (sp.tersedia ?? "1") !== "0";
 
   const [kecamatanList, kosList] = await Promise.all([
     getKecamatanList(),
@@ -76,10 +78,11 @@ export default async function KosListPage({
       maxHarga,
       fasilitas,
       urutan,
+      onlyAvailable,
     }),
   ]);
 
-  const hasActiveFilter = Boolean(
+  const hasOtherFilter = Boolean(
     tipe ||
       kecamatan ||
       kampus ||
@@ -87,6 +90,7 @@ export default async function KosListPage({
       fasilitas.length > 0 ||
       (urutan && urutan !== "terbaru")
   );
+  const hasActiveFilter = hasOtherFilter || !onlyAvailable;
 
   return (
     <div>
@@ -128,6 +132,7 @@ export default async function KosListPage({
             maxHarga,
             fasilitas,
             urutan,
+            onlyAvailable,
           }}
         />
 
@@ -139,9 +144,11 @@ export default async function KosListPage({
             </div>
             <div className="space-y-1 max-w-md mx-auto">
               <h2 className="font-display text-base md:text-lg font-bold text-ink">
-                {hasActiveFilter
+                {hasOtherFilter
                   ? "Belum ada kos yang cocok dengan saringan Anda"
-                  : "Belum ada info kos yang tayang"}
+                  : onlyAvailable
+                    ? "Belum ada kamar kos yang tersedia saat ini"
+                    : "Belum ada info kos yang tayang"}
               </h2>
               <p className="text-xs sm:text-sm text-muted">
                 Punya kamar kos kosong di Kota Padang? Pasang info kos Anda
@@ -150,6 +157,15 @@ export default async function KosListPage({
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {onlyAvailable && !hasOtherFilter && (
+                <Link
+                  href="/kos?tersedia=0"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-line text-sm font-semibold text-ink hover:border-brand-500"
+                >
+                  <i className="bi bi-door-closed" aria-hidden="true" />
+                  <span>Lihat Kos Penuh Juga</span>
+                </Link>
+              )}
               {hasActiveFilter && (
                 <Link
                   href="/kos"

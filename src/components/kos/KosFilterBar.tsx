@@ -21,6 +21,7 @@ interface KosFilterBarProps {
     maxHarga: string;
     fasilitas: string[];
     urutan: string;
+    onlyAvailable: boolean;
   };
 }
 
@@ -40,6 +41,9 @@ export function KosFilterBar({
     initialFilters.fasilitas
   );
   const [showAllFacilities, setShowAllFacilities] = useState(false);
+  const [onlyAvailable, setOnlyAvailable] = useState(
+    initialFilters.onlyAvailable
+  );
 
   function pushFilters(next: {
     tipe: string;
@@ -48,6 +52,7 @@ export function KosFilterBar({
     maxHarga: string;
     fasilitas: string[];
     urutan: string;
+    onlyAvailable: boolean;
   }) {
     const params = new URLSearchParams();
     if (next.tipe) params.set("tipe", next.tipe);
@@ -59,6 +64,9 @@ export function KosFilterBar({
     }
     if (next.urutan && next.urutan !== "terbaru") {
       params.set("urutan", next.urutan);
+    }
+    if (!next.onlyAvailable) {
+      params.set("tersedia", "0");
     }
 
     const qs = params.toString();
@@ -78,6 +86,7 @@ export function KosFilterBar({
       maxHarga,
       fasilitas,
       urutan,
+      onlyAvailable,
       [key]: val,
     };
     if (key === "tipe") setTipe(val);
@@ -100,6 +109,20 @@ export function KosFilterBar({
       maxHarga,
       fasilitas: nextFac,
       urutan,
+      onlyAvailable,
+    });
+  }
+
+  function toggleOnlyAvailable(checked: boolean) {
+    setOnlyAvailable(checked);
+    pushFilters({
+      tipe,
+      kecamatan,
+      kampus,
+      maxHarga,
+      fasilitas,
+      urutan,
+      onlyAvailable: checked,
     });
   }
 
@@ -110,6 +133,7 @@ export function KosFilterBar({
     setMaxHarga("");
     setUrutan("terbaru");
     setFasilitas([]);
+    setOnlyAvailable(true);
     startTransition(() => {
       router.push("/kos");
     });
@@ -121,6 +145,7 @@ export function KosFilterBar({
       kampus ||
       maxHarga ||
       fasilitas.length > 0 ||
+      !onlyAvailable ||
       (urutan && urutan !== "terbaru")
   );
 
@@ -229,6 +254,20 @@ export function KosFilterBar({
           />
         </div>
       </div>
+
+      {/* Ketersediaan kamar */}
+      <label className="flex items-center gap-2.5 cursor-pointer select-none w-fit">
+        <input
+          type="checkbox"
+          checked={onlyAvailable}
+          onChange={(e) => toggleOnlyAvailable(e.target.checked)}
+          className="w-4 h-4 rounded accent-[#3AA3AE] cursor-pointer"
+        />
+        <span className="text-sm font-semibold text-ink">
+          Hanya kamar tersedia
+        </span>
+        <span className="text-xs text-muted">Kos penuh disembunyikan</span>
+      </label>
 
       {/* Fasilitas multi-pilih */}
       <div className="space-y-2 pt-2 border-t border-line/70">

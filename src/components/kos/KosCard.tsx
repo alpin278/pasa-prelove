@@ -4,6 +4,7 @@ import { formatRupiah } from "@/lib/constants";
 import { getOptimizedStorageUrl } from "@/lib/imageTransform";
 import {
   KOS_FACILITY_MAP,
+  formatKosAvailability,
   getCampusShortLabel,
   getKosTypeBadgeClass,
   getKosTypeLabel,
@@ -18,6 +19,9 @@ export function KosCard({ kos }: { kos: KosListingWithOwner }) {
     : null;
 
   const isFull = kos.status === "penuh";
+  const availabilityLabel = formatKosAvailability(kos);
+  const hasRoomsData =
+    kos.rooms_available !== null && kos.rooms_available !== undefined;
   const topFacilities = kos.facilities
     .map((key) => KOS_FACILITY_MAP[key])
     .filter(Boolean)
@@ -55,11 +59,15 @@ export function KosCard({ kos }: { kos: KosListingWithOwner }) {
             >
               {getKosTypeLabel(kos.kos_type)}
             </span>
-            {isFull && (
+            {hasRoomsData && kos.rooms_available! > 0 ? (
+              <span className="px-2 py-0.5 rounded-full bg-brand-600 text-white text-[11px] font-semibold">
+                Sisa {kos.rooms_available} kamar
+              </span>
+            ) : isFull ? (
               <span className="px-2 py-0.5 rounded-full bg-ink/85 text-surface text-[11px] font-semibold">
                 Penuh
               </span>
-            )}
+            ) : null}
           </div>
         </div>
 
@@ -86,6 +94,19 @@ export function KosCard({ kos }: { kos: KosListingWithOwner }) {
                   Dekat {getCampusShortLabel(kos.nearest_campus)}
                 </span>
               </p>
+              {availabilityLabel && (
+                <p className="flex items-center gap-1 min-w-0">
+                  <i
+                    className={`bi ${isFull ? "bi-door-closed" : "bi-door-open"} shrink-0 text-brand-700`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`truncate font-medium ${isFull ? "text-muted" : "text-brand-700"}`}
+                  >
+                    {availabilityLabel}
+                  </span>
+                </p>
+              )}
             </div>
 
             {topFacilities.length > 0 && (
