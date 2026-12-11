@@ -12,7 +12,7 @@ export function Footer() {
     return null;
   }
   return (
-    <footer className="border-t border-line bg-surface mt-12 pb-24 md:pb-0">
+    <footer className="border-t border-line bg-surface mt-8 pb-24 md:pb-0">
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4 text-sm text-muted">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div>
@@ -38,6 +38,18 @@ export function Footer() {
             </button>
             <span aria-hidden="true" className="text-line">
               •
+            </span>
+            <Link href="/kos" className="text-brand-700 hover:underline">
+              Info Kos
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              &middot;
+            </span>
+            <Link href="/rating" className="text-brand-700 hover:underline">
+              Beri Rating
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              &middot;
             </span>
             <Link href="/dukung" className="text-brand-700 hover:underline">
               Dukung Admin

@@ -156,20 +156,22 @@ async function HomeKosSection() {
   const kosList = await getLatestAvailableKos(8);
 
   return (
-    <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
-      <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
-        <div className="flex items-center gap-2 min-w-0">
-          <h2 className="font-display text-base md:text-xl font-bold text-ink truncate">
-            Kos Terbaru di Padang
-          </h2>
+    <section className="max-w-6xl mx-auto px-4 py-2 md:py-4">
+      {kosList.length > 0 && (
+        <div className="flex items-center justify-between gap-2 mb-3 md:mb-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="font-display text-base md:text-xl font-bold text-ink truncate">
+              Kos Terbaru di Padang
+            </h2>
+          </div>
+          <Link
+            href="/kos"
+            className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
+          >
+            Lihat semua kos
+          </Link>
         </div>
-        <Link
-          href="/kos"
-          className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-        >
-          Lihat semua kos
-        </Link>
-      </div>
+      )}
 
       {kosList.length === 0 ? (
         <div className="rounded-[16px] bg-surface border border-line p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -178,6 +180,9 @@ async function HomeKosSection() {
               <i className="bi bi-house-door text-lg" aria-hidden="true" />
             </span>
             <div>
+              <p className="text-[11px] uppercase tracking-widest font-semibold text-brand-700">
+                Info Kos Padang
+              </p>
               <p className="font-display text-sm md:text-base font-bold text-ink">
                 Punya kamar kos kosong di Kota Padang?
               </p>
@@ -194,11 +199,25 @@ async function HomeKosSection() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-          {kosList.map((kos) => (
-            <KosCard key={kos.id} kos={kos} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+            {kosList.map((kos) => (
+              <KosCard key={kos.id} kos={kos} />
+            ))}
+          </div>
+          <div className="mt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-[14px] bg-pastel-teal/60 border border-line px-4 py-3">
+            <p className="text-xs sm:text-sm text-ink">
+              <span className="font-semibold">Punya kamar kos kosong?</span>{" "}
+              Pasang info kos gratis agar mudah ditemukan mahasiswa dan pekerja di Padang.
+            </p>
+            <Link
+              href="/dashboard/kos/tambah"
+              className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
+            >
+              Pasang Kos Gratis
+            </Link>
+          </div>
+        </>
       )}
     </section>
   );
@@ -289,7 +308,7 @@ export default async function BerandaPage() {
       </Suspense>
 
       {/* Ajakan Jadi Penjual */}
-      <section className="max-w-6xl mx-auto px-4 py-3 md:py-6">
+      <section className="max-w-6xl mx-auto px-4 py-2 md:py-4">
         <div className="rounded-[20px] bg-pastel-blue border border-line p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base md:text-lg font-bold text-ink">

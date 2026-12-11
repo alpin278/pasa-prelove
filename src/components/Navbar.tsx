@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useClientAuth } from "@/lib/useClientAuth";
@@ -8,9 +9,37 @@ import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SupportNavButton } from "@/components/SupportNavButton";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
 
+function navLinkClass(active: boolean) {
+  return `relative py-1 transition-colors duration-150 ${
+    active
+      ? "text-brand-700 font-semibold after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand-600"
+      : "text-ink hover:text-brand-700"
+  }`;
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const { isLoggedIn, nama, email, fotoUrl, role, isAdmin } = useClientAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [menuOpen]);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   // Rute autentikasi tampil bersih tanpa navbar utama
   if (isAuthRoute(pathname)) {
@@ -31,46 +60,26 @@ export function Navbar() {
             <span>Pasa Prelove</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-4 text-sm font-medium">
-            <Link
-              href="/"
-              className="text-ink hover:text-brand-700 transition-opacity duration-150"
-            >
+          <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
+            <Link href="/" className={navLinkClass(isActive("/"))}>
               Beranda
             </Link>
-            <Link
-              href="/jelajah"
-              className="text-ink hover:text-brand-700 transition-opacity duration-150"
-            >
+            <Link href="/jelajah" className={navLinkClass(isActive("/jelajah"))}>
               Jelajah
             </Link>
-            <Link
-              href="/kos"
-              className="text-ink hover:text-brand-700 transition-opacity duration-150"
-            >
+            <Link href="/kos" className={navLinkClass(isActive("/kos"))}>
               Kos
             </Link>
-            {!isAdmin && (
-              <Link
-                href="/rating"
-                className="text-ink hover:text-brand-700 transition-opacity duration-150"
-              >
-                Beri Rating
-              </Link>
-            )}
             {isLoggedIn && !isAdmin && (
               <Link
                 href="/dashboard"
-                className="text-ink hover:text-brand-700 transition-opacity duration-150"
+                className={navLinkClass(isActive("/dashboard"))}
               >
-                Dashboard Penjual
+                Dashboard
               </Link>
             )}
             {isLoggedIn && isAdmin && (
-              <Link
-                href="/admin"
-                className="text-brand-700 font-semibold hover:opacity-80 transition-opacity duration-150"
-              >
+              <Link href="/admin" className={navLinkClass(isActive("/admin"))}>
                 Panel Admin
               </Link>
             )}
@@ -122,22 +131,72 @@ export function Navbar() {
                   <i className="bi bi-plus-circle" aria-hidden="true" />
                   <span>Posting Barang</span>
                 </Link>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-2 py-1 sm:px-2.5 md:px-3 md:py-1.5 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
-                >
-                  <AvatarInisial
-                    nama={nama}
-                    email={email}
-                    fotoUrl={fotoUrl}
-                    size="xs"
-                  />
-                  <span className="max-w-[60px] sm:max-w-[90px] md:max-w-none truncate">
-                    {nama ?? "Akun"}
-                  </span>
-                </Link>
-                {/* Tombol Keluar di navbar hanya tampil di desktop; di mobile ada di menu Profil */}
-                <LogoutButton className="hidden md:inline-flex" />
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((v) => !v)}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    className="inline-flex items-center gap-1.5 px-2 py-1 sm:px-2.5 md:px-3 md:py-1.5 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150 cursor-pointer"
+                  >
+                    <AvatarInisial
+                      nama={nama}
+                      email={email}
+                      fotoUrl={fotoUrl}
+                      size="xs"
+                    />
+                    <span className="max-w-[60px] sm:max-w-[90px] md:max-w-none truncate">
+                      {nama ?? "Akun"}
+                    </span>
+                    <i
+                      className={`bi bi-chevron-down text-[10px] transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {menuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-[14px] border border-line bg-surface shadow-lg p-1.5 z-40"
+                    >
+                      <Link
+                        href="/dashboard"
+                        role="menuitem"
+                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                      >
+                        <i className="bi bi-speedometer2 text-brand-700" aria-hidden="true" />
+                        Dashboard
+                      </Link>
+                      <Link
+                        href="/dashboard/kos"
+                        role="menuitem"
+                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                      >
+                        <i className="bi bi-house-door text-brand-700" aria-hidden="true" />
+                        Kos Saya
+                      </Link>
+                      <Link
+                        href="/rating"
+                        role="menuitem"
+                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                      >
+                        <i className="bi bi-star text-brand-700" aria-hidden="true" />
+                        Beri Rating
+                      </Link>
+                      <Link
+                        href="/dashboard/profil"
+                        role="menuitem"
+                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                      >
+                        <i className="bi bi-person text-brand-700" aria-hidden="true" />
+                        Profil
+                      </Link>
+                      <div className="my-1 border-t border-line" />
+                      <div className="px-1 pb-1">
+                        <LogoutButton variant="solid" className="w-full" />
+                      </div>
+                    </div>
+                  )}
+                </div>
               </>
             )
           ) : (
