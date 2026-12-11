@@ -114,7 +114,7 @@ export function MobileBottomNav() {
                 {nama ?? "Akun"}
               </p>
               <p className="text-xs text-muted truncate">
-                {email ?? (isAdmin ? role : "Penjual Pasa Prelove")}
+                {email ?? (isAdmin ? role : "Akun Pasa Prelove")}
               </p>
             </div>
             <button
@@ -150,7 +150,7 @@ export function MobileBottomNav() {
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
                 >
                   <i className="bi bi-grid text-brand-700" aria-hidden="true" />
-                  <span>Dashboard Penjual</span>
+                  <span>Dashboard Barang</span>
                 </Link>
                 <Link
                   href="/dashboard/kos"
@@ -174,7 +174,7 @@ export function MobileBottomNav() {
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
                 >
                   <i className="bi bi-person text-brand-700" aria-hidden="true" />
-                  <span>Ubah Profil Penjual</span>
+                  <span>Ubah Profil</span>
                 </Link>
                 <Link
                   href="/rating"
