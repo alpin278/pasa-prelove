@@ -16,7 +16,6 @@ import {
   KOS_FACILITIES,
   KOS_TYPE_OPTIONS,
   MAX_KOS_PHOTOS,
-  parseGoogleMapsUrl,
   type KosBathroom,
   type KosElectricity,
   type KosType,
@@ -26,6 +25,7 @@ import type { KecamatanItem } from "@/lib/types";
 import { createKosAction, updateKosAction } from "@/app/actions/kos";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+import { KosAddressAutocomplete } from "@/components/dashboard/KosAddressAutocomplete";
 
 interface PhotoItem {
   id: string;
@@ -140,64 +140,12 @@ export function KosForm({
 
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [geoLoading, setGeoLoading] = useState(false);
-  const [mapNotice, setMapNotice] = useState<string | null>(null);
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function toggleFacility(key: string) {
     setFacilities((prev) =>
       prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
-    );
-  }
-
-  function handleCheckMapsUrl() {
-    setMapNotice(null);
-    if (!googleMapsUrl.trim()) {
-      setMapNotice("Tempelkan tautan Google Maps terlebih dahulu.");
-      return;
-    }
-
-    const parsed = parseGoogleMapsUrl(googleMapsUrl);
-    if (parsed) {
-      setLatitude(parsed.lat);
-      setLongitude(parsed.lng);
-      setMapNotice(
-        `Koordinat berhasil terbaca: ${parsed.lat.toFixed(6)}, ${parsed.lng.toFixed(6)}`
-      );
-    } else {
-      setMapNotice(
-        "Koordinat tidak ditemukan di tautan tersebut. Anda bisa memakai tombol Gunakan Lokasi Saya atau biarkan peta memakai alamat."
-      );
-    }
-  }
-
-  function handleUseMyLocation() {
-    setMapNotice(null);
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setMapNotice("Peramban Anda tidak mendukung fitur geolokasi.");
-      return;
-    }
-
-    setGeoLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(6));
-        const lng = Number(pos.coords.longitude.toFixed(6));
-        setLatitude(lat);
-        setLongitude(lng);
-        setMapNotice(`Lokasi berhasil diambil: ${lat}, ${lng}`);
-        setGeoLoading(false);
-      },
-      (err) => {
-        setMapNotice(
-          err.code === err.PERMISSION_DENIED
-            ? "Izin lokasi ditolak. Aktifkan izin lokasi di peramban Anda."
-            : "Gagal mengambil lokasi perangkat saat ini."
-        );
-        setGeoLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
     );
   }
 
@@ -662,92 +610,19 @@ export function KosForm({
         </div>
       </div>
 
-      {/* Alamat */}
-      <div>
-        <label
-          htmlFor="kos-address"
-          className="block text-sm font-semibold text-ink mb-1"
-        >
-          Alamat Lengkap *
-        </label>
-        <input
-          id="kos-address"
-          type="text"
-          required
-          minLength={5}
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="Contoh: Jl. Prof. Dr. Hamka Gang Melati No. 12, Air Tawar Barat"
-          className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-        />
-      </div>
-
-      {/* Tautan Google Maps & Koordinat */}
-      <div className="rounded-[16px] bg-page border border-line p-4 space-y-3">
-        <div>
-          <label
-            htmlFor="kos-maps-url"
-            className="block text-sm font-semibold text-ink mb-1"
-          >
-            Tautan Google Maps (Opsional)
-          </label>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              id="kos-maps-url"
-              type="url"
-              value={googleMapsUrl}
-              onChange={(e) => setGoogleMapsUrl(e.target.value)}
-              placeholder="https://www.google.com/maps/@-0.8975,100.3504,17z"
-              className="flex-1 px-3.5 py-2 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
-            />
-            <button
-              type="button"
-              onClick={handleCheckMapsUrl}
-              className="px-4 py-2 rounded-[12px] border border-brand-500 text-brand-700 text-xs sm:text-sm font-semibold hover:bg-pastel-teal/50 shrink-0 cursor-pointer"
-            >
-              <i className="bi bi-search mr-1.5" aria-hidden="true" />
-              Periksa Tautan
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={geoLoading}
-            onClick={handleUseMyLocation}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-surface border border-line text-xs font-semibold text-ink hover:border-brand-500 disabled:opacity-50 cursor-pointer"
-          >
-            <i className="bi bi-crosshair text-brand-700" aria-hidden="true" />
-            <span>
-              {geoLoading ? "Mengambil lokasi..." : "Gunakan Lokasi Saya"}
-            </span>
-          </button>
-
-          {latitude !== null && longitude !== null && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-pastel-teal text-brand-700 text-xs font-semibold">
-              <i className="bi bi-geo-alt-fill" aria-hidden="true" />
-              <span className="tabular-nums">
-                {latitude.toFixed(6)}, {longitude.toFixed(6)}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setLatitude(null);
-                  setLongitude(null);
-                  setMapNotice(null);
-                }}
-                aria-label="Hapus koordinat"
-                className="text-brand-700 hover:text-danger cursor-pointer"
-              >
-                <i className="bi bi-x-lg text-[10px]" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {mapNotice && <p className="text-xs text-muted">{mapNotice}</p>}
-      </div>
+      {/* Pencarian Alamat ala Shopee, Alamat Lengkap, Koordinat & Jalur Manual */}
+      <KosAddressAutocomplete
+        address={address}
+        onAddressChange={setAddress}
+        latitude={latitude}
+        longitude={longitude}
+        googleMapsUrl={googleMapsUrl}
+        onLocationChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
+          setLatitude(nextLat);
+          setLongitude(nextLng);
+          setGoogleMapsUrl(nextUrl);
+        }}
+      />
 
       {/* Kamar Mandi & Listrik */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
