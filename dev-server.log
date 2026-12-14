@@ -1,0 +1,37 @@
+
+> pasa-prelove@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.29
+   - Local:        http://localhost:3000
+   - Network:      http://100.95.156.21:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 3.8s
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 1777ms (173 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ○ Compiling /dashboard/profil ...
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\DumpStack.log.tmp'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\pagefile.sys'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\swapfile.sys'
+ ✓ Compiled /dashboard/profil in 10.2s (1155 modules)
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\DumpStack.log.tmp'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\pagefile.sys'
+Watchpack Error (initial scan): Error: EINVAL: invalid argument, lstat 'C:\swapfile.sys'
+ GET /dashboard/profil 200 in 13036ms
+ ○ Compiling /icon.svg ...
+ ✓ Compiled /icon.svg in 2.5s (799 modules)
+ GET /icon.svg?5828b7f3507be883 200 in 3462ms
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'
+Watchpack Error (stats): Error: EINVAL: invalid argument, lstat 'C:\hiberfil.sys'

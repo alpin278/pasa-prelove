@@ -626,13 +626,12 @@ export function KosForm({
           }}
         />
 
-        {/* Peta Titik Kos (muncul otomatis begitu koordinat tersedia; pin bisa digeser / peta diklik) */}
+        {/* Peta Titik Kos: selalu tampil sejak form dibuka (pusat Padang zoom 13 bila belum ada titik, atau titik kos zoom 16 bila sudah ada) */}
         <KosLocationMap
           mode="edit"
           latitude={latitude}
           longitude={longitude}
           height={260}
-          zoom={16}
           onChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
             setLatitude(nextLat);
             setLongitude(nextLng);

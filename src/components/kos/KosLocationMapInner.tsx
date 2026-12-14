@@ -14,6 +14,7 @@ export interface KosLocationMapInnerProps {
   mode: "edit" | "readonly";
   latitude: number;
   longitude: number;
+  hasSelectedPoint: boolean;
   zoom: number;
   height: number;
   title?: string;
@@ -39,6 +40,7 @@ export default function KosLocationMapInner({
   mode,
   latitude,
   longitude,
+  hasSelectedPoint,
   zoom,
   height,
   title,
@@ -49,6 +51,7 @@ export default function KosLocationMapInner({
   const markerRef = useRef<L.Marker | null>(null);
   const onChangeRef = useRef(onChange);
   const lastInternalCoordRef = useRef<{ lat: number; lng: number } | null>(null);
+  const prevHasSelectedRef = useRef<boolean>(hasSelectedPoint);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -66,10 +69,11 @@ export default function KosLocationMapInner({
 
     const isEditable = mode === "edit";
 
+    // scrollWheelZoom dimatikan agar gulir halaman form maupun detail tidak terjebak di peta
     const map = L.map(el, {
       center: [latitude, longitude],
       zoom,
-      scrollWheelZoom: isEditable,
+      scrollWheelZoom: false,
       zoomControl: true,
       attributionControl: true,
     });
@@ -85,7 +89,11 @@ export default function KosLocationMapInner({
       draggable: isEditable,
       autoPan: isEditable,
       keyboard: isEditable,
-      title: title || (isEditable ? "Geser pin untuk membetulkan titik kos" : "Titik lokasi kos"),
+      title:
+        title ||
+        (isEditable
+          ? "Geser peta, ketuk lokasi, atau geser penanda ke titik kos"
+          : "Titik lokasi kos"),
     }).addTo(map);
 
     if (isEditable) {
@@ -100,13 +108,28 @@ export default function KosLocationMapInner({
         });
       };
 
+      // 1. Menggeser peta: penanda ikut berada di tengah peta dan memperbarui titik saat geseran selesai
+      map.on("drag", () => {
+        marker.setLatLng(map.getCenter());
+      });
+
+      map.on("dragend", () => {
+        const center = map.getCenter();
+        marker.setLatLng(center);
+        emitCoord(center.lat, center.lng);
+      });
+
+      // 2. Menggeser penanda secara langsung
       marker.on("dragend", () => {
         const pos = marker.getLatLng();
+        map.panTo(pos, { animate: true });
         emitCoord(pos.lat, pos.lng);
       });
 
+      // 3. Mengetuk / mengklik titik lain pada peta
       map.on("click", (e: L.LeafletMouseEvent) => {
         marker.setLatLng(e.latlng);
+        map.panTo(e.latlng, { animate: true });
         emitCoord(e.latlng.lat, e.latlng.lng);
       });
     }
@@ -138,23 +161,19 @@ export default function KosLocationMapInner({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // Sinkronkan posisi pin & tampilan peta saat koordinat diperbarui dari luar (saran alamat, tautan Maps, lokasi saya)
+  // Sinkronkan posisi penanda & pusat peta saat koordinat diperbarui dari luar
+  // (memilih saran autocomplete, Gunakan Lokasi Saya, Periksa Tautan, atau Hapus titik)
   useEffect(() => {
     const map = mapRef.current;
     const marker = markerRef.current;
     if (!map || !marker) return;
 
-    const current = marker.getLatLng();
-    const movedSignificantly =
-      Math.abs(current.lat - latitude) > 1e-6 ||
-      Math.abs(current.lng - longitude) > 1e-6;
-
-    if (movedSignificantly) {
-      marker.setLatLng([latitude, longitude]);
-    }
+    const wasSelected = prevHasSelectedRef.current;
+    prevHasSelectedRef.current = hasSelectedPoint;
 
     const lastInternal = lastInternalCoordRef.current;
     const isFromInternalAction =
+      hasSelectedPoint &&
       lastInternal !== null &&
       Math.abs(lastInternal.lat - latitude) <= 1e-6 &&
       Math.abs(lastInternal.lng - longitude) <= 1e-6;
@@ -164,12 +183,20 @@ export default function KosLocationMapInner({
       return;
     }
 
+    const current = marker.getLatLng();
+    const movedSignificantly =
+      Math.abs(current.lat - latitude) > 1e-6 ||
+      Math.abs(current.lng - longitude) > 1e-6 ||
+      wasSelected !== hasSelectedPoint;
+
     if (movedSignificantly) {
-      map.setView([latitude, longitude], Math.max(map.getZoom(), zoom), {
-        animate: true,
-      });
+      marker.setLatLng([latitude, longitude]);
+      const targetZoom = hasSelectedPoint
+        ? Math.max(map.getZoom(), zoom)
+        : zoom;
+      map.setView([latitude, longitude], targetZoom, { animate: true });
     }
-  }, [latitude, longitude, zoom]);
+  }, [latitude, longitude, zoom, hasSelectedPoint]);
 
   return (
     <div
@@ -179,7 +206,7 @@ export default function KosLocationMapInner({
         title
           ? `Peta titik lokasi ${title}`
           : mode === "edit"
-          ? "Peta penyesuaian titik lokasi kos"
+          ? "Peta penentuan titik lokasi kos"
           : "Peta lokasi kos"
       }
       style={{ height: `${height}px` }}

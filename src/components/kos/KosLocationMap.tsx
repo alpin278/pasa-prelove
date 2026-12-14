@@ -7,6 +7,16 @@ import type {
   KosLocationMapInnerProps,
 } from "./KosLocationMapInner";
 
+// Koordinat pusat Kota Padang (hanya untuk tampilan awal peta, TIDAK disimpan ke database sebelum pengguna menentukan titik)
+export const PADANG_MAP_DEFAULT_CENTER = {
+  latitude: -0.9471,
+  longitude: 100.4172,
+} as const;
+
+export const PADANG_MAP_DEFAULT_ZOOM = 13;
+export const KOS_SELECTED_EDIT_ZOOM = 16;
+export const KOS_READONLY_ZOOM = 15;
+
 const LazyKosLocationMapInner = dynamic<KosLocationMapInnerProps>(
   () => import("./KosLocationMapInner"),
   {
@@ -58,12 +68,27 @@ export function KosLocationMap({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(mode === "edit");
 
-  const valid = isValidKosCoordinate(latitude, longitude);
+  const hasSelectedPoint = isValidKosCoordinate(latitude, longitude);
+  const shouldRender = mode === "edit" || hasSelectedPoint;
+
   const resolvedHeight = height ?? (mode === "edit" ? 260 : 320);
-  const resolvedZoom = zoom ?? (mode === "edit" ? 16 : 15);
+  const resolvedZoom =
+    zoom ??
+    (mode === "edit"
+      ? hasSelectedPoint
+        ? KOS_SELECTED_EDIT_ZOOM
+        : PADANG_MAP_DEFAULT_ZOOM
+      : KOS_READONLY_ZOOM);
+
+  const displayLatitude = hasSelectedPoint
+    ? latitude
+    : PADANG_MAP_DEFAULT_CENTER.latitude;
+  const displayLongitude = hasSelectedPoint
+    ? (longitude as number)
+    : PADANG_MAP_DEFAULT_CENTER.longitude;
 
   useEffect(() => {
-    if (!valid || inView) return;
+    if (!shouldRender || inView) return;
     const el = wrapperRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setInView(true);
@@ -82,26 +107,38 @@ export function KosLocationMap({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [valid, inView]);
+  }, [shouldRender, inView]);
 
-  if (!valid) {
+  if (!shouldRender) {
     return null;
   }
 
   return (
     <div ref={wrapperRef} className="space-y-2">
       {mode === "edit" && (
-        <div className="flex items-center justify-between gap-2 text-xs text-muted px-0.5">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-0.5">
+          <span className="inline-flex items-start sm:items-center gap-1.5 text-muted">
             <i
-              className="bi bi-arrows-move text-brand-700 shrink-0"
+              className="bi bi-arrows-move text-brand-700 shrink-0 mt-0.5 sm:mt-0"
               aria-hidden="true"
             />
             <span>
-              Geser pin atau klik peta untuk membetulkan titik kos. Alamat
-              tertulis tidak akan tertimpa.
+              Geser peta sampai penanda tepat di lokasi kos, atau ketuk titik
+              pada peta. Alamat tetap diisi manual bila tidak ada di saran.
             </span>
           </span>
+
+          {hasSelectedPoint ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pastel-teal text-brand-700 font-semibold shrink-0">
+              <i className="bi bi-check-circle-fill" aria-hidden="true" />
+              <span>Titik sudah dipilih</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pastel-orange text-ink font-semibold shrink-0">
+              <i className="bi bi-geo-alt" aria-hidden="true" />
+              <span>Titik belum ditentukan</span>
+            </span>
+          )}
         </div>
       )}
 
@@ -112,8 +149,9 @@ export function KosLocationMap({
         {inView ? (
           <LazyKosLocationMapInner
             mode={mode}
-            latitude={latitude}
-            longitude={longitude as number}
+            latitude={displayLatitude}
+            longitude={displayLongitude}
+            hasSelectedPoint={hasSelectedPoint}
             zoom={resolvedZoom}
             height={resolvedHeight}
             title={title}
