@@ -49,8 +49,15 @@ export function Navbar() {
         setMenuOpen(false);
       }
     }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
     document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   const isActive = (href: string) =>
@@ -75,6 +82,7 @@ export function Navbar() {
             <span>Pasa Prelove</span>
           </Link>
 
+          {/* Navigasi utama desktop: hanya tujuan publik utama tanpa mengulang menu Profil/Admin */}
           <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
             <Link href="/" className={navLinkClass(isActive("/"))}>
               Beranda
@@ -85,19 +93,6 @@ export function Navbar() {
             <Link href="/kos" className={navLinkClass(isActive("/kos"))}>
               Kos
             </Link>
-            {isLoggedIn && !isAdmin && (
-              <Link
-                href="/dashboard"
-                className={navLinkClass(isActive("/dashboard"))}
-              >
-                Dashboard
-              </Link>
-            )}
-            {isLoggedIn && isAdmin && (
-              <Link href="/admin" className={navLinkClass(isActive("/admin"))}>
-                Panel Admin
-              </Link>
-            )}
           </nav>
         </div>
 
@@ -117,116 +112,121 @@ export function Navbar() {
             </Link>
           )}
 
-          {/* Tombol Dukung selalu terlihat di header sticky (sebelum Masuk / Profil) */}
-          <SupportNavButton />
+          {/* Tombol Dukung di header (disembunyikan bila sedang berada di /dukung) */}
+          {!pathname.startsWith("/dukung") && <SupportNavButton />}
 
-          {isLoggedIn ? (
-            isAdmin ? (
-              <>
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 md:px-3.5 md:py-2 rounded-[10px] sm:rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-[11px] sm:text-xs md:text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
-                >
-                  <AvatarInisial
-                    nama={nama}
-                    email={email}
-                    fotoUrl={fotoUrl}
-                    size="xs"
-                    className="border-white/40"
-                  />
-                  <span className="sm:hidden">Admin</span>
-                  <span className="hidden sm:inline">
-                    {role === "super_admin" ? "Super Admin" : "Panel Admin"}
-                  </span>
-                </Link>
-                {/* Tombol Keluar di navbar hanya tampil di desktop; di mobile ada di menu Profil */}
-                <LogoutButton className="hidden md:inline-flex" />
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/dashboard/tambah"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
-                >
-                  <i className="bi bi-plus-circle" aria-hidden="true" />
-                  <span>Posting Barang</span>
-                </Link>
-                <div className="relative" ref={menuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setMenuOpen((v) => !v)}
-                    aria-haspopup="menu"
-                    aria-expanded={menuOpen}
-                    className="inline-flex items-center gap-1.5 px-2 py-1 sm:px-2.5 md:px-3 md:py-1.5 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150 cursor-pointer"
+          {/* Kontrol akun di navbar atas HANYA tampil di desktop; di mobile diwakili Bottom Navigation */}
+          <div className="hidden md:flex items-center gap-2.5">
+            {isLoggedIn ? (
+              isAdmin ? (
+                <>
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
                   >
                     <AvatarInisial
                       nama={nama}
                       email={email}
                       fotoUrl={fotoUrl}
                       size="xs"
+                      className="border-white/40"
                     />
-                    <span className="max-w-[60px] sm:max-w-[90px] md:max-w-none truncate">
-                      {nama ?? "Akun"}
+                    <span>
+                      {role === "super_admin" ? "Super Admin" : "Panel Admin"}
                     </span>
-                    <i
-                      className={`bi bi-chevron-down text-[10px] transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {menuOpen && (
-                    <div
-                      role="menu"
-                      className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-[14px] border border-line bg-surface shadow-lg p-1.5 z-40"
+                  </Link>
+                  <LogoutButton />
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/dashboard/tambah"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
+                  >
+                    <i className="bi bi-plus-lg" aria-hidden="true" />
+                    <span>Jual</span>
+                  </Link>
+                  <div className="relative" ref={menuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpen((v) => !v)}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] border border-line text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150 cursor-pointer"
                     >
-                      <Link
-                        href="/dashboard"
-                        role="menuitem"
-                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                      <AvatarInisial
+                        nama={nama}
+                        email={email}
+                        fotoUrl={fotoUrl}
+                        size="xs"
+                      />
+                      <span className="max-w-[120px] truncate">
+                        {nama ?? "Profil"}
+                      </span>
+                      <i
+                        className={`bi bi-chevron-down text-[10px] transition-transform duration-150 ${
+                          menuOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {menuOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Menu Profil"
+                        className="absolute right-0 top-[calc(100%+8px)] w-52 rounded-[14px] border border-line bg-surface shadow-lg p-1.5 z-40"
                       >
-                        <i className="bi bi-speedometer2 text-brand-700" aria-hidden="true" />
-                        Dashboard Barang
-                      </Link>
-                      <Link
-                        href="/dashboard/kos"
-                        role="menuitem"
-                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
-                      >
-                        <i className="bi bi-house-door text-brand-700" aria-hidden="true" />
-                        Kos Saya
-                      </Link>
-                                            <Link
-                        href="/dashboard/profil"
-                        role="menuitem"
-                        className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
-                      >
-                        <i className="bi bi-person text-brand-700" aria-hidden="true" />
-                        Profil
-                      </Link>
-                      <div className="my-1 border-t border-line" />
-                      <div className="px-1 pb-1">
-                        <LogoutButton variant="solid" className="w-full" />
+                        <Link
+                          href="/dashboard"
+                          role="menuitem"
+                          className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                        >
+                          <i
+                            className="bi bi-grid text-brand-700"
+                            aria-hidden="true"
+                          />
+                          <span>Barang Saya</span>
+                        </Link>
+                        <Link
+                          href="/dashboard/kos"
+                          role="menuitem"
+                          className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                        >
+                          <i
+                            className="bi bi-house-door text-brand-700"
+                            aria-hidden="true"
+                          />
+                          <span>Kos Saya</span>
+                        </Link>
+                        <Link
+                          href="/dashboard/profil"
+                          role="menuitem"
+                          className="flex items-center gap-2 px-3 py-2 rounded-[10px] text-sm text-ink hover:bg-page transition-colors duration-150"
+                        >
+                          <i
+                            className="bi bi-person-gear text-brand-700"
+                            aria-hidden="true"
+                          />
+                          <span>Pengaturan Profil</span>
+                        </Link>
+                        <div className="my-1 border-t border-line" />
+                        <div className="px-1 pb-1">
+                          <LogoutButton variant="solid" className="w-full" />
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )
-          ) : (
-            <>
+                    )}
+                  </div>
+                </>
+              )
+            ) : (
               <Link
                 href="/masuk"
-                className="px-2.5 py-1.5 sm:px-3 md:px-3.5 md:py-2 rounded-[10px] sm:rounded-[12px] border border-line text-[11px] sm:text-xs md:text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
+                className="px-3.5 py-2 rounded-[12px] border border-line text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
               >
                 Masuk
               </Link>
-              <Link
-                href="/daftar"
-                className="hidden md:inline-flex px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
-              >
-                Daftar Penjual
-              </Link>
-            </>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </header>

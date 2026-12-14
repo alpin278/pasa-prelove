@@ -40,7 +40,7 @@ export function Footer() {
               •
             </span>
             <Link href="/kos" className="text-brand-700 hover:underline">
-              Info Kos
+              Kos
             </Link>
             <span aria-hidden="true" className="text-line">
               &middot;
@@ -52,7 +52,7 @@ export function Footer() {
               &middot;
             </span>
             <Link href="/dukung" className="text-brand-700 hover:underline">
-              Dukung Admin
+              Dukung
             </Link>
             <span aria-hidden="true" className="text-line">
               •
@@ -62,7 +62,7 @@ export function Footer() {
               onClick={triggerOpenFeedbackModal}
               className="text-brand-700 hover:underline cursor-pointer"
             >
-              Saran &amp; Masukan
+              Kirim Saran
             </button>
           </div>
         </div>

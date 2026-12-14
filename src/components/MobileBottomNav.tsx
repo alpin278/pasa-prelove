@@ -6,14 +6,45 @@ import { useEffect, useRef, useState } from "react";
 import { isAuthRoute } from "@/lib/routes";
 import { useClientAuth } from "@/lib/useClientAuth";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
 export function MobileBottomNav() {
   const { isLoggedIn, isAdmin, nama, email, fotoUrl, role } = useClientAuth();
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const lastScrollYRef = useRef(0);
   const tickingRef = useRef(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setProfileMenuOpen(false);
+  }, [pathname, isLoggedIn]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+
+    function onClickOutside(e: MouseEvent) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setProfileMenuOpen(false);
+    }
+
+    document.addEventListener("mousedown", onClickOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -31,6 +62,7 @@ export function MobileBottomNav() {
           lastScrollYRef.current = currentY;
         } else if (Math.abs(diff) >= 10) {
           setVisible(diff < 0);
+          if (diff > 0) setProfileMenuOpen(false);
           lastScrollYRef.current = currentY;
         }
 
@@ -47,18 +79,108 @@ export function MobileBottomNav() {
     return null;
   }
 
-  const sellHref = isAdmin ? "/admin" : "/dashboard/tambah";
-
   const isHomeActive = pathname === "/";
   const isExploreActive = pathname.startsWith("/jelajah");
   const isKosActive = pathname.startsWith("/kos");
   const isSellActive = pathname.startsWith("/dashboard/tambah");
   const isProfileActive =
-    pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
-  const profileHref = isLoggedIn ? (isAdmin ? "/admin" : "/dashboard") : "/masuk";
+    profileMenuOpen ||
+    (pathname.startsWith("/dashboard") &&
+      !pathname.startsWith("/dashboard/tambah")) ||
+    pathname.startsWith("/admin");
 
   return (
-    <div className="md:hidden">
+    <div ref={menuContainerRef} className="md:hidden">
+      {/* Menu Profil Mobile (pintu tunggal ke Barang Saya, Kos Saya, Pengaturan Profil, dan Keluar di mobile) */}
+      {isLoggedIn && profileMenuOpen && (
+        <div
+          role="menu"
+          aria-label="Menu Profil"
+          className="fixed left-4 right-4 mx-auto w-[calc(100%-32px)] max-w-[480px] z-40 rounded-[20px] bg-surface-elevated border border-line shadow-2xl p-4 space-y-3 animate-modal-card"
+          style={{ bottom: "calc(92px + env(safe-area-inset-bottom, 0px))" }}
+        >
+          <div className="flex items-center gap-3 pb-3 border-b border-line">
+            <AvatarInisial
+              nama={nama}
+              email={email}
+              fotoUrl={fotoUrl}
+              size="md"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold text-ink truncate">
+                {nama ?? "Profil"}
+              </p>
+              <p className="text-xs text-muted truncate">
+                {email ?? (isAdmin ? role : "Akun Pasa Prelove")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen(false)}
+              aria-label="Tutup menu profil"
+              className="w-8 h-8 rounded-full border border-line text-muted hover:text-ink inline-flex items-center justify-center cursor-pointer"
+            >
+              <i className="bi bi-x-lg text-xs" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-1 text-sm">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                onClick={() => setProfileMenuOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
+              >
+                <i
+                  className="bi bi-shield-lock-fill text-brand-700"
+                  aria-hidden="true"
+                />
+                <span>
+                  {role === "super_admin" ? "Super Admin" : "Panel Admin"}
+                </span>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
+                >
+                  <i className="bi bi-grid text-brand-700" aria-hidden="true" />
+                  <span>Barang Saya</span>
+                </Link>
+                <Link
+                  href="/dashboard/kos"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
+                >
+                  <i
+                    className="bi bi-house-door text-brand-700"
+                    aria-hidden="true"
+                  />
+                  <span>Kos Saya</span>
+                </Link>
+                <Link
+                  href="/dashboard/profil"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-ink font-medium hover:bg-pastel-teal/60"
+                >
+                  <i
+                    className="bi bi-person-gear text-brand-700"
+                    aria-hidden="true"
+                  />
+                  <span>Pengaturan Profil</span>
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-line">
+            <LogoutButton variant="solid" className="w-full" />
+          </div>
+        </div>
+      )}
+
       <nav
         aria-label="Navigasi bawah ponsel"
         className={`fixed left-4 right-4 mx-auto w-[calc(100%-32px)] max-w-[480px] z-40 transition-[transform,opacity] duration-300 ease-out ${
@@ -111,7 +233,7 @@ export function MobileBottomNav() {
 
           {/* 3. Jual (tengah) */}
           <Link
-            href={sellHref}
+            href="/dashboard/tambah"
             aria-label="Jual barang"
             className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center -mt-4"
           >
@@ -156,34 +278,51 @@ export function MobileBottomNav() {
             <span className="text-[10px] leading-none">Kos</span>
           </Link>
 
-          {/* 5. Profil: langsung ke dashboard, menu akun cukup di dropdown kanan atas */}
-          <Link
-            href={profileHref}
-            className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-1 transition-opacity duration-150 ${
-              isProfileActive ? "text-brand-700 font-semibold" : "text-muted"
-            }`}
-          >
-            <span
-              className={`px-2 py-0.5 rounded-full inline-flex items-center justify-center ${
-                isProfileActive ? "bg-pastel-teal/80" : ""
+          {/* 5. Profil: buka Menu Profil saat login, atau menuju /masuk saat tamu */}
+          {isLoggedIn ? (
+            <button
+              type="button"
+              onClick={() => setProfileMenuOpen((prev) => !prev)}
+              aria-expanded={profileMenuOpen}
+              aria-haspopup="menu"
+              className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-1 transition-opacity duration-150 cursor-pointer ${
+                isProfileActive ? "text-brand-700 font-semibold" : "text-muted"
               }`}
             >
-              {isLoggedIn ? (
+              <span
+                className={`px-2 py-0.5 rounded-full inline-flex items-center justify-center ${
+                  isProfileActive ? "bg-pastel-teal/80" : ""
+                }`}
+              >
                 <AvatarInisial
                   nama={nama}
                   email={email}
                   fotoUrl={fotoUrl}
                   size="xs"
                 />
-              ) : (
+              </span>
+              <span className="text-[10px] leading-none">Profil</span>
+            </button>
+          ) : (
+            <Link
+              href="/masuk"
+              className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[999px] px-1 transition-opacity duration-150 ${
+                isProfileActive ? "text-brand-700 font-semibold" : "text-muted"
+              }`}
+            >
+              <span
+                className={`px-2 py-0.5 rounded-full inline-flex items-center justify-center ${
+                  isProfileActive ? "bg-pastel-teal/80" : ""
+                }`}
+              >
                 <i
                   className={`bi ${isProfileActive ? "bi-person-fill" : "bi-person"} text-[18px]`}
                   aria-hidden="true"
                 />
-              )}
-            </span>
-            <span className="text-[10px] leading-none">Profil</span>
-          </Link>
+              </span>
+              <span className="text-[10px] leading-none">Profil</span>
+            </Link>
+          )}
         </div>
       </nav>
     </div>
