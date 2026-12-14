@@ -325,23 +325,23 @@ export function kosMapEmbedUrl(
 /**
  * URL untuk tombol "Buka di Google Maps".
  * Aturan prioritas:
- * 1. Koordinat bila tidak ada tautan pemilik; bila pemilik mengisi google_maps_url yang valid, buka tautan pemilik
- * 2. Koordinat -> https://www.google.com/maps/search/?api=1&query=lat,lng
+ * 1. Koordinat -> https://www.google.com/maps/search/?api=1&query=lat,lng (selalu sama dengan titik pin peta)
+ * 2. Tautan pemilik (google_maps_url) bila koordinat kosong
  * 3. Alamat + ", Padang" -> https://www.google.com/maps/search/?api=1&query=...
  */
 export function kosMapOpenUrl(
   kos: Pick<KosListing, "latitude" | "longitude" | "google_maps_url" | "address">
 ): string {
-  if (isHttpUrl(kos.google_maps_url)) {
-    return kos.google_maps_url!.trim();
-  }
-
   if (
     typeof kos.latitude === "number" &&
     typeof kos.longitude === "number" &&
     isValidCoordinate(kos.latitude, kos.longitude)
   ) {
     return `https://www.google.com/maps/search/?api=1&query=${kos.latitude},${kos.longitude}`;
+  }
+
+  if (isHttpUrl(kos.google_maps_url)) {
+    return kos.google_maps_url!.trim();
   }
 
   const fallbackQuery = `${kos.address.trim()}, Padang`;

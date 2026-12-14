@@ -12,7 +12,6 @@ import {
   getCampusShortLabel,
   getKosTypeBadgeClass,
   getKosTypeLabel,
-  kosMapEmbedUrl,
   kosMapOpenUrl,
   kosWhatsAppUrl,
   relativeUpdatedLabel,
@@ -20,6 +19,7 @@ import {
 import { getKosBySlug, resolveKosPhotoUrl } from "@/lib/kosQueries";
 import { ListingGallery } from "@/components/ListingGallery";
 import { AvatarInisial } from "@/components/ui/AvatarInisial";
+import { KosLocationMap } from "@/components/kos/KosLocationMap";
 import { KosReportButton } from "@/components/kos/KosReportButton";
 
 export const revalidate = 60;
@@ -103,7 +103,6 @@ export default async function DetailKosPage({
   const availabilityLabel = formatKosAvailability(kos);
   const canonicalUrl = `${SITE_URL}/kos/${kos.slug}`;
   const waUrl = kosWhatsAppUrl(kos, canonicalUrl, { full: !isAvailable });
-  const embedMapUrl = kosMapEmbedUrl(kos);
   const openMapUrl = kosMapOpenUrl(kos);
 
   const facilityItems = kos.facilities
@@ -413,7 +412,7 @@ export default async function DetailKosPage({
         </div>
       )}
 
-      {/* Peta Lokasi Google Maps */}
+      {/* Lokasi Kos */}
       <section className="bg-surface border border-line rounded-[20px] p-5 md:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -435,15 +434,14 @@ export default async function DetailKosPage({
           </a>
         </div>
 
-        <div className="overflow-hidden rounded-[16px] border border-line bg-page">
-          <iframe
-            title={`Peta lokasi ${kos.title}`}
-            src={embedMapUrl}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="w-full h-[320px] border-0 block"
-          />
-        </div>
+        <KosLocationMap
+          mode="readonly"
+          latitude={kos.latitude}
+          longitude={kos.longitude}
+          height={320}
+          zoom={15}
+          title={kos.title}
+        />
       </section>
     </div>
   );

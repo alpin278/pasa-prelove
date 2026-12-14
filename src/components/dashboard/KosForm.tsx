@@ -26,6 +26,7 @@ import { createKosAction, updateKosAction } from "@/app/actions/kos";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import { KosAddressAutocomplete } from "@/components/dashboard/KosAddressAutocomplete";
+import { KosLocationMap } from "@/components/kos/KosLocationMap";
 
 interface PhotoItem {
   id: string;
@@ -611,18 +612,34 @@ export function KosForm({
       </div>
 
       {/* Pencarian Alamat ala Shopee, Alamat Lengkap, Koordinat & Jalur Manual */}
-      <KosAddressAutocomplete
-        address={address}
-        onAddressChange={setAddress}
-        latitude={latitude}
-        longitude={longitude}
-        googleMapsUrl={googleMapsUrl}
-        onLocationChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
-          setLatitude(nextLat);
-          setLongitude(nextLng);
-          setGoogleMapsUrl(nextUrl);
-        }}
-      />
+      <div className="space-y-3">
+        <KosAddressAutocomplete
+          address={address}
+          onAddressChange={setAddress}
+          latitude={latitude}
+          longitude={longitude}
+          googleMapsUrl={googleMapsUrl}
+          onLocationChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
+            setLatitude(nextLat);
+            setLongitude(nextLng);
+            setGoogleMapsUrl(nextUrl);
+          }}
+        />
+
+        {/* Peta Titik Kos (muncul otomatis begitu koordinat tersedia; pin bisa digeser / peta diklik) */}
+        <KosLocationMap
+          mode="edit"
+          latitude={latitude}
+          longitude={longitude}
+          height={260}
+          zoom={16}
+          onChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
+            setLatitude(nextLat);
+            setLongitude(nextLng);
+            setGoogleMapsUrl(nextUrl);
+          }}
+        />
+      </div>
 
       {/* Kamar Mandi & Listrik */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

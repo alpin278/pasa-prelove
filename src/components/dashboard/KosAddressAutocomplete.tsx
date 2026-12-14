@@ -642,13 +642,23 @@ export function KosAddressAutocomplete({
                 id="kos-maps-url"
                 type="url"
                 value={googleMapsUrl}
-                onChange={(e) =>
-                  onLocationChange({
-                    latitude,
-                    longitude,
-                    googleMapsUrl: e.target.value,
-                  })
-                }
+                onChange={(e) => {
+                  const nextUrl = e.target.value;
+                  const parsed = parseGoogleMapsUrl(nextUrl);
+                  if (parsed) {
+                    onLocationChange({
+                      latitude: Number(parsed.lat.toFixed(6)),
+                      longitude: Number(parsed.lng.toFixed(6)),
+                      googleMapsUrl: nextUrl,
+                    });
+                  } else {
+                    onLocationChange({
+                      latitude,
+                      longitude,
+                      googleMapsUrl: nextUrl,
+                    });
+                  }
+                }}
                 placeholder="https://www.google.com/maps/@-0.8975,100.3504,17z"
                 className="flex-1 px-3.5 py-2 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
