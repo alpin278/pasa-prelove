@@ -3,7 +3,7 @@ import { requireSeller } from "@/lib/auth";
 import { ProfileForm } from "@/components/dashboard/ProfileForm";
 
 export const metadata: Metadata = {
-  title: "Profil Penjual",
+  title: "Pengaturan Profil",
 };
 
 export default async function DashboardProfilPage() {
@@ -12,7 +12,7 @@ export default async function DashboardProfilPage() {
   return (
     <div className="bg-surface border border-line rounded-[20px] p-6">
       <h1 className="font-display text-2xl font-bold text-ink mb-1">
-        Profil Penjual
+        Pengaturan Profil
       </h1>
       <p className="text-sm text-muted mb-6">
         Informasi nama dan kecamatan tampil di profil publik Anda. Nomor WhatsApp hanya dipakai untuk tautan wa.me.

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Category, ListingWithRelations } from "@/lib/types";
 import type { HomeFeedSignalRow, HomeFeedTab } from "@/lib/queries";
@@ -227,12 +226,6 @@ export function HomeFeedClientSection({
           <span className="md:hidden">{title.mobile}</span>
           <span className="hidden md:inline">{title.desktop}</span>
         </h2>
-        <Link
-          href="/jelajah"
-          className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-        >
-          Lihat semua
-        </Link>
       </div>
 
       <HomeMobileCategorySelect
@@ -248,7 +241,7 @@ export function HomeFeedClientSection({
       />
 
       {visibleListings.length === 0 ? (
-        <div className="rounded-[20px] bg-surface border border-line p-8 md:p-10 text-center space-y-3">
+        <div className="rounded-[20px] bg-surface border border-line p-8 md:p-10 text-center space-y-2">
           <i
             className="bi bi-box-seam text-4xl text-muted block"
             aria-hidden="true"
@@ -256,13 +249,6 @@ export function HomeFeedClientSection({
           <p className="text-sm text-muted">
             Belum ada barang aktif yang cocok pada kategori ini.
           </p>
-          <Link
-            href="/dashboard/tambah"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-brand-600 text-white text-sm font-semibold"
-          >
-            <i className="bi bi-plus-circle" aria-hidden="true" />
-            <span>Posting Barang Pertama</span>
-          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">

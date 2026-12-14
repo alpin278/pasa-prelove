@@ -349,13 +349,6 @@ export default async function DetailBarangPage({
                 )}
               </div>
             </div>
-
-            <Link
-              href={`/penjual/${listing.seller.id}`}
-              className="text-xs font-semibold text-brand-700 hover:underline whitespace-nowrap"
-            >
-              Lihat profil penjual
-            </Link>
           </div>
 
           {sellerReviews.length > 0 && (

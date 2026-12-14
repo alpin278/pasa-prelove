@@ -11,6 +11,7 @@ import { SetupNotice } from "@/components/SetupNotice";
 import { HomeSearchForm } from "@/components/HomeSearchForm";
 import { HomeFeedClientSection } from "@/components/HomeFeedClientSection";
 import { FeedbackBannerSection } from "@/components/FeedbackModal";
+import { HomeGuestSellerCta } from "@/components/HomeGuestSellerCta";
 import { KosCard } from "@/components/kos/KosCard";
 
 export const revalidate = 60;
@@ -74,12 +75,6 @@ async function HomeCategoriesSection() {
         <h2 className="font-display text-base md:text-xl font-bold text-ink whitespace-nowrap">
           Kategori
         </h2>
-        <Link
-          href="/jelajah"
-          className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-        >
-          Lihat semua
-        </Link>
       </div>
 
       <div className="grid grid-cols-4 gap-2 md:gap-3">
@@ -164,12 +159,6 @@ async function HomeKosSection() {
               Kos Terbaru di Padang
             </h2>
           </div>
-          <Link
-            href="/kos"
-            className="text-xs md:text-sm font-semibold text-brand-700 hover:underline whitespace-nowrap shrink-0"
-          >
-            Lihat semua kos
-          </Link>
         </div>
       )}
 
@@ -195,7 +184,7 @@ async function HomeKosSection() {
             href="/dashboard/kos/tambah"
             className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
           >
-            Pasang Kos Gratis
+            Pasang Kos
           </Link>
         </div>
       ) : (
@@ -214,7 +203,7 @@ async function HomeKosSection() {
               href="/dashboard/kos/tambah"
               className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
             >
-              Pasang Kos Gratis
+              Pasang Kos
             </Link>
           </div>
         </>
@@ -307,25 +296,8 @@ export default async function BerandaPage() {
         <HomeKosSection />
       </Suspense>
 
-      {/* Ajakan Jadi Penjual */}
-      <section className="max-w-6xl mx-auto px-4 py-2 md:py-4">
-        <div className="rounded-[20px] bg-pastel-blue border border-line p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-display text-base md:text-lg font-bold text-ink">
-              Punya barang bekas layak pakai di Padang?
-            </h2>
-            <p className="text-xs md:text-sm text-muted">
-              Gratis selamanya, langsung tayang tanpa menunggu antrean persetujuan.
-            </p>
-          </div>
-          <Link
-            href="/daftar"
-            className="px-5 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold shrink-0 transition-opacity duration-150"
-          >
-            Mulai Jualan Gratis
-          </Link>
-        </div>
-      </section>
+      {/* Ajakan Jadi Penjual (khusus tamu; saat sudah masuk akun tombol Jual sudah ada di navigasi) */}
+      <HomeGuestSellerCta />
 
       {/* Section Saran & Masukan untuk Admin */}
       <FeedbackBannerSection />

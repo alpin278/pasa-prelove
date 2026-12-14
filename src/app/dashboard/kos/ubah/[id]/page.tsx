@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireSeller } from "@/lib/auth";
@@ -36,21 +35,13 @@ export default async function UbahKosPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-ink">
-            Ubah Info Kos
-          </h1>
-          <p className="text-sm text-muted">
-            Perbarui detail kos <strong className="text-ink">{kos.title}</strong>.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/kos"
-          className="px-3.5 py-2 rounded-[12px] border border-line text-xs font-semibold text-ink hover:border-brand-500 shrink-0"
-        >
-          Kembali
-        </Link>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-ink">
+          Ubah Info Kos
+        </h1>
+        <p className="text-sm text-muted">
+          Perbarui detail kos <strong className="text-ink">{kos.title}</strong>.
+        </p>
       </div>
 
       {kos.status === "diturunkan" ? (

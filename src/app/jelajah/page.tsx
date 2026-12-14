@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   getCategories,
   getKecamatanList,
@@ -140,17 +139,6 @@ export default async function JelajahPage({
     ? categories.find((c) => c.slug === filters.kategori)
     : null;
 
-  const hasActiveFilter = Boolean(
-    filters.q ||
-      filters.kategori ||
-      filters.minHarga ||
-      filters.maxHarga ||
-      filters.kondisi ||
-      filters.kecamatan ||
-      filters.nego === "1" ||
-      (filters.urutan && filters.urutan !== "terbaru")
-  );
-
   const pageHeading = matchedCat
     ? `${matchedCat.nama} Preloved di Kota Padang`
     : filters.q
@@ -195,7 +183,7 @@ export default async function JelajahPage({
             <ExploreActiveFilters categories={categories} filters={filters} />
 
             {listings.length === 0 ? (
-              <div className="rounded-[20px] bg-surface border border-line p-10 text-center space-y-3">
+              <div className="rounded-[20px] bg-surface border border-line p-10 text-center space-y-2">
                 <i
                   className="bi bi-search text-4xl text-muted block"
                   aria-hidden="true"
@@ -203,14 +191,6 @@ export default async function JelajahPage({
                 <p className="text-sm text-muted">
                   Tidak ada barang yang cocok dengan pencarian atau saringan Anda.
                 </p>
-                {hasActiveFilter && (
-                  <Link
-                    href="/jelajah"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-brand-600 text-white text-sm font-semibold"
-                  >
-                    Atur Ulang Saringan
-                  </Link>
-                )}
               </div>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">

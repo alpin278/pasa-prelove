@@ -90,7 +90,6 @@ export default async function KosListPage({
       fasilitas.length > 0 ||
       (urutan && urutan !== "terbaru")
   );
-  const hasActiveFilter = hasOtherFilter || !onlyAvailable;
 
   return (
     <div>
@@ -117,8 +116,8 @@ export default async function KosListPage({
             href="/dashboard/kos/tambah"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold shrink-0 transition-opacity duration-150"
           >
-            <i className="bi bi-plus-circle" aria-hidden="true" />
-            <span>Pasang Kos Gratis</span>
+            <i className="bi bi-house-add" aria-hidden="true" />
+            <span>Pasang Kos</span>
           </Link>
         </div>
 
@@ -156,8 +155,8 @@ export default async function KosListPage({
                 pekerja.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {onlyAvailable && !hasOtherFilter && (
+            {onlyAvailable && !hasOtherFilter && (
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <Link
                   href="/kos?tersedia=0"
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-line text-sm font-semibold text-ink hover:border-brand-500"
@@ -165,24 +164,8 @@ export default async function KosListPage({
                   <i className="bi bi-door-closed" aria-hidden="true" />
                   <span>Lihat Kos Penuh Juga</span>
                 </Link>
-              )}
-              {hasActiveFilter && (
-                <Link
-                  href="/kos"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-line text-sm font-semibold text-ink hover:border-brand-500"
-                >
-                  <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
-                  <span>Atur Ulang Saringan</span>
-                </Link>
-              )}
-              <Link
-                href="/dashboard/kos/tambah"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
-              >
-                <i className="bi bi-plus-circle" aria-hidden="true" />
-                <span>Pasang Kos Gratis</span>
-              </Link>
-            </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">

@@ -51,7 +51,7 @@ export default async function DashboardKosPage() {
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150 shrink-0"
         >
           <i className="bi bi-house-add" aria-hidden="true" />
-          <span>Tambah Kos</span>
+          <span>Pasang Kos</span>
         </Link>
       </div>
 
@@ -90,22 +90,14 @@ export default async function DashboardKosPage() {
         </h2>
 
         {items.length === 0 ? (
-          <div className="py-10 text-center space-y-3">
+          <div className="py-10 text-center space-y-2">
             <i
               className="bi bi-house-door text-4xl text-muted block"
               aria-hidden="true"
             />
             <p className="text-sm text-muted">
-              Anda belum memasang info kos. Pasang gratis sekarang agar mudah
-              ditemukan pencari kos di Kota Padang.
+              Anda belum memasang info kos. Klik tombol <strong className="text-ink">Pasang Kos</strong> di atas untuk mulai menayangkan info kos secara gratis.
             </p>
-            <Link
-              href="/dashboard/kos/tambah"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-brand-600 text-white text-sm font-semibold"
-            >
-              <i className="bi bi-house-add" aria-hidden="true" />
-              <span>Pasang Kos Pertama</span>
-            </Link>
           </div>
         ) : (
           <div className="divide-y divide-line">
