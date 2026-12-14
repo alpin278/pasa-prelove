@@ -67,7 +67,7 @@ export default async function DashboardLayout({
               </Link>
               {profile?.id && (
                 <Link
-                  href={`/penjual/${profile.id}`}
+                  href="/dashboard/profil-publik"
                   className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left"
                 >
                   <i className="bi bi-eye text-lg md:text-base" aria-hidden="true" />

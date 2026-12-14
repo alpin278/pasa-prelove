@@ -1,0 +1,122 @@
+import Link from "next/link";
+import { formatRatingScore, formatTanggalId } from "@/lib/constants";
+import { ListingCard } from "@/components/ListingCard";
+import { DetailRatingSection } from "@/components/DetailRatingSection";
+import { AvatarInisial } from "@/components/ui/AvatarInisial";
+import type { getSellerPublicData } from "@/lib/queries";
+
+type SellerPublicData = Awaited<ReturnType<typeof getSellerPublicData>>;
+
+export function SellerPublicProfile({
+  seller,
+  activeListings,
+  soldCount,
+  reviews,
+}: SellerPublicData & { seller: NonNullable<SellerPublicData["seller"]> }) {
+  return (
+    <div className="space-y-6">
+      <section className="bg-surface border border-line rounded-[20px] p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <AvatarInisial nama={seller.nama} fotoUrl={seller.foto_url} size="lg" />
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl font-bold text-ink">{seller.nama}</h1>
+            <p className="text-sm text-muted">
+              <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
+              {seller.kecamatan}, Kota Padang • Bergabung {formatTanggalId(seller.dibuat_pada)}
+            </p>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="inline-flex items-center gap-1 font-bold text-ink tabular-nums">
+                <i className="bi bi-star-fill text-warning" aria-hidden="true" />
+                <span>{formatRatingScore(seller.avg_rating)}</span>
+              </span>
+              <span className="text-muted">({seller.rating_count} ulasan transaksi)</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="px-4 py-2 rounded-[14px] bg-pastel-orange text-center">
+            <p className="font-display text-lg font-extrabold text-ink tabular-nums">
+              <i className="bi bi-star-fill text-warning text-sm mr-1" aria-hidden="true" />
+              {formatRatingScore(seller.avg_rating)}
+            </p>
+            <p className="text-xs text-muted">{seller.rating_count} Ulasan</p>
+          </div>
+          <div className="px-4 py-2 rounded-[14px] bg-pastel-teal text-center">
+            <p className="font-display text-lg font-extrabold text-ink tabular-nums">{activeListings.length}</p>
+            <p className="text-xs text-muted">Barang Aktif</p>
+          </div>
+          <div className="px-4 py-2 rounded-[14px] bg-pastel-green text-center">
+            <p className="font-display text-lg font-extrabold text-ink tabular-nums">{soldCount}</p>
+            <p className="text-xs text-muted">Terjual</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-xl font-bold text-ink">Barang Aktif ({activeListings.length})</h2>
+        {activeListings.length === 0 ? (
+          <div className="bg-surface border border-line rounded-[20px] p-10 text-center text-sm text-muted">
+            Penjual ini belum memiliki barang aktif saat ini.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {activeListings.map((item) => (
+              <ListingCard key={item.id} listing={item} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-7 bg-surface border border-line rounded-[20px] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-bold text-ink">Ulasan Penjual ({seller.rating_count})</h2>
+            {seller.rating_count > 0 && (
+              <span className="inline-flex items-center gap-1 text-sm font-bold text-ink tabular-nums">
+                <i className="bi bi-star-fill text-warning" aria-hidden="true" />
+                <span>{formatRatingScore(seller.avg_rating)}</span>
+              </span>
+            )}
+          </div>
+          {reviews.length === 0 ? (
+            <p className="text-sm text-muted py-4">Penjual baru, belum ada ulasan transaksi untuk penjual ini.</p>
+          ) : (
+            <div className="divide-y divide-line">
+              {reviews.map((rev) => (
+                <article key={rev.id} className="py-4 first:pt-0 last:pb-0 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-ink">{rev.rater_nama}</p>
+                    <span className="text-xs text-muted">{formatTanggalId(rev.created_at)}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <i
+                        key={s}
+                        className={`bi ${s <= rev.score ? "bi-star-fill text-warning" : "bi-star text-line"} text-xs`}
+                        aria-hidden="true"
+                      />
+                    ))}
+                    {rev.listing_judul && (
+                      <span className="text-xs text-muted ml-2 truncate">
+                        • Barang:{" "}
+                        {rev.listing_slug ? (
+                          <Link href={`/barang/${rev.listing_slug}`} className="hover:underline text-brand-700">
+                            {rev.listing_judul}
+                          </Link>
+                        ) : (
+                          rev.listing_judul
+                        )}
+                      </span>
+                    )}
+                  </div>
+                  {rev.komentar && <p className="text-sm text-ink pt-1">{rev.komentar}</p>}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+        <DetailRatingSection sellerId={seller.id} nextPath={`/penjual/${seller.id}`} variant="seller" />
+      </div>
+    </div>
+  );
+}
