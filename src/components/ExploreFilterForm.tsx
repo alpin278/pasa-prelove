@@ -266,7 +266,7 @@ export function ExploreFilterForm({
     });
     if (closeAfter) setSheetOpen(false);
     startTransition(() => {
-      router.push(url);
+      router.push(url, { scroll: false });
     });
   }
 
@@ -286,7 +286,7 @@ export function ExploreFilterForm({
     handleResetDraft();
     setSheetOpen(false);
     startTransition(() => {
-      router.push("/jelajah");
+      router.push("/jelajah", { scroll: false });
     });
   }
 

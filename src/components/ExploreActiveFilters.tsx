@@ -138,13 +138,13 @@ export function ExploreActiveFilters({
 
     const qs = params.toString();
     startTransition(() => {
-      router.push(qs ? `/jelajah?${qs}` : "/jelajah");
+      router.push(qs ? `/jelajah?${qs}` : "/jelajah", { scroll: false });
     });
   }
 
   function handleClearAll() {
     startTransition(() => {
-      router.push("/jelajah");
+      router.push("/jelajah", { scroll: false });
     });
   }
 

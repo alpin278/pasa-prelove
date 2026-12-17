@@ -1,22 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/types";
 import { recordHabitSignal } from "@/lib/habitTracker";
-import type { HomeFeedTab } from "@/lib/queries";
 
 export function HomeMobileCategorySelect({
   categories,
   selectedSlug,
-  selectedFeed = "rekomendasi",
+  onSelectKategori,
 }: {
   categories: Category[];
   selectedSlug: string;
-  selectedFeed?: HomeFeedTab;
+  onSelectKategori: (slug: string) => void;
 }) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -54,27 +50,19 @@ export function HomeMobileCategorySelect({
     if (slug) {
       recordHabitSignal({ categorySlug: slug, weight: 2 });
     }
-    const params = new URLSearchParams();
-    if (slug) params.set("kategori", slug);
-    if (selectedFeed && selectedFeed !== "rekomendasi") {
-      params.set("feed", selectedFeed);
-    }
-    const qs = params.toString();
-    startTransition(() => {
-      router.push(qs ? `/?${qs}` : "/", { scroll: false });
-    });
+    // State lokal di induk, bukan navigasi, supaya posisi gulir tetap
+    onSelectKategori(slug);
   }
 
   return (
     <div ref={containerRef} className="md:hidden mb-3 relative z-20">
       <button
         type="button"
-        disabled={isPending}
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Saring kategori barang"
-        className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-sm font-medium text-ink flex items-center justify-between gap-2 hover:opacity-95 disabled:opacity-60 transition-opacity duration-150 cursor-pointer"
+        className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-sm font-medium text-ink flex items-center justify-between gap-2 hover:opacity-95 transition-opacity duration-150 cursor-pointer"
       >
         <span className="inline-flex items-center gap-2 min-w-0">
           <i

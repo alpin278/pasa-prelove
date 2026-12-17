@@ -1,13 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import type { HomeFeedTab } from "@/lib/queries";
 
 interface HomeFeedTabsProps {
   selectedFeed: HomeFeedTab;
-  selectedKategori: string;
   hasPersonalHabits: boolean;
+  onSelectFeed: (feed: HomeFeedTab) => void;
 }
 
 const FEED_TABS: Array<{
@@ -23,21 +21,12 @@ const FEED_TABS: Array<{
 
 export function HomeFeedTabs({
   selectedFeed,
-  selectedKategori,
   hasPersonalHabits,
+  onSelectFeed,
 }: HomeFeedTabsProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
+  // State lokal di induk, bukan navigasi, supaya posisi gulir tetap
   function handleSelect(feed: HomeFeedTab) {
-    if (feed === selectedFeed) return;
-    const params = new URLSearchParams();
-    if (selectedKategori) params.set("kategori", selectedKategori);
-    if (feed !== "rekomendasi") params.set("feed", feed);
-    const qs = params.toString();
-    startTransition(() => {
-      router.push(qs ? `/?${qs}` : "/", { scroll: false });
-    });
+    onSelectFeed(feed);
   }
 
   let helperText: string | null = null;
@@ -68,9 +57,8 @@ export function HomeFeedTabs({
               type="button"
               role="tab"
               aria-selected={active}
-              disabled={isPending}
               onClick={() => handleSelect(item.key)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-60 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.98] cursor-pointer ${
                 active
                   ? "bg-brand-600 text-white border-brand-600 shadow-xs"
                   : "bg-surface text-ink border-line hover:border-brand-500"

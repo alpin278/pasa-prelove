@@ -165,6 +165,7 @@ export default async function KosListPage({
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <Link
                   href="/kos?tersedia=0"
+                  scroll={false}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-line text-sm font-semibold text-ink hover:border-brand-500"
                 >
                   <i className="bi bi-door-closed" aria-hidden="true" />

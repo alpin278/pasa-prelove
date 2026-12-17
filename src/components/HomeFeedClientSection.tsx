@@ -86,11 +86,53 @@ export function HomeFeedClientSection({
   signals: HomeFeedSignalRow[];
 }) {
   const searchParams = useSearchParams();
-  const selectedKategori = searchParams.get("kategori") ?? "";
+  const initialKategori = searchParams.get("kategori") ?? "";
   const rawFeed = searchParams.get("feed") ?? "rekomendasi";
-  const selectedFeed: HomeFeedTab = VALID_FEEDS.includes(rawFeed as HomeFeedTab)
+  const initialFeed: HomeFeedTab = VALID_FEEDS.includes(rawFeed as HomeFeedTab)
     ? (rawFeed as HomeFeedTab)
     : "rekomendasi";
+
+  // Tab feed dan kategori murni menyaring data yang sudah dimuat di klien,
+  // jadi disimpan di state lokal. URL diperbarui shallow lewat history API
+  // tanpa navigasi Next, supaya posisi gulir tidak melompat ke atas dan
+  // tidak ada skeleton loading yang mengganti isi halaman.
+  const [selectedKategori, setSelectedKategori] = useState(initialKategori);
+  const [selectedFeed, setSelectedFeed] = useState<HomeFeedTab>(initialFeed);
+
+  useEffect(() => {
+    function handlePopState() {
+      const params = new URLSearchParams(window.location.search);
+      const feedParam = params.get("feed") ?? "rekomendasi";
+      setSelectedKategori(params.get("kategori") ?? "");
+      setSelectedFeed(
+        VALID_FEEDS.includes(feedParam as HomeFeedTab)
+          ? (feedParam as HomeFeedTab)
+          : "rekomendasi"
+      );
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  function syncUrlShallow(kategori: string, feed: HomeFeedTab) {
+    const params = new URLSearchParams();
+    if (kategori) params.set("kategori", kategori);
+    if (feed !== "rekomendasi") params.set("feed", feed);
+    const qs = params.toString();
+    window.history.pushState(null, "", qs ? `/?${qs}` : "/");
+  }
+
+  function handleSelectFeed(feed: HomeFeedTab) {
+    if (feed === selectedFeed) return;
+    setSelectedFeed(feed);
+    syncUrlShallow(selectedKategori, feed);
+  }
+
+  function handleSelectKategori(slug: string) {
+    if (slug === selectedKategori) return;
+    setSelectedKategori(slug);
+    syncUrlShallow(slug, selectedFeed);
+  }
 
   const [habits, setHabits] = useState<UserHabitPrefs>({
     cats: {},
@@ -231,13 +273,13 @@ export function HomeFeedClientSection({
       <HomeMobileCategorySelect
         categories={categories}
         selectedSlug={selectedKategori}
-        selectedFeed={selectedFeed}
+        onSelectKategori={handleSelectKategori}
       />
 
       <HomeFeedTabs
         selectedFeed={selectedFeed}
-        selectedKategori={selectedKategori}
         hasPersonalHabits={hasPersonalHabits}
+        onSelectFeed={handleSelectFeed}
       />
 
       {visibleListings.length === 0 ? (

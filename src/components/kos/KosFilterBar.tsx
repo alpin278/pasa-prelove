@@ -77,7 +77,7 @@ export function KosFilterBar({
 
     const qs = params.toString();
     startTransition(() => {
-      router.push(qs ? `/kos?${qs}` : "/kos");
+      router.push(qs ? `/kos?${qs}` : "/kos", { scroll: false });
     });
   }
 
@@ -150,7 +150,7 @@ export function KosFilterBar({
     setFasilitas([]);
     setOnlyAvailable(true);
     startTransition(() => {
-      router.push("/kos");
+      router.push("/kos", { scroll: false });
     });
   }
 
