@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { getMobileCategoryLabel } from "@/lib/constants";
+import {
+  getKelurahanByKecamatan,
+  getMobileCategoryLabel,
+} from "@/lib/constants";
 import type { Category, KecamatanItem } from "@/lib/types";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { recordHabitSignal } from "@/lib/habitTracker";
@@ -15,6 +18,7 @@ export interface ExploreFilterValues {
   maxHarga?: string;
   kondisi?: string;
   kecamatan?: string;
+  kelurahan?: string;
   nego?: string;
   urutan?: string;
 }
@@ -58,6 +62,7 @@ function buildFilterUrl(vals: {
   maxHarga: string;
   kondisi: string;
   kecamatan: string;
+  kelurahan: string;
   nego: boolean;
   urutan: string;
 }) {
@@ -68,6 +73,7 @@ function buildFilterUrl(vals: {
   if (vals.maxHarga) params.set("maxHarga", vals.maxHarga);
   if (vals.kondisi) params.set("kondisi", vals.kondisi);
   if (vals.kecamatan) params.set("kecamatan", vals.kecamatan);
+  if (vals.kelurahan) params.set("kelurahan", vals.kelurahan);
   if (vals.nego) params.set("nego", "1");
   if (vals.urutan && vals.urutan !== "terbaru") params.set("urutan", vals.urutan);
   const qs = params.toString();
@@ -81,6 +87,7 @@ function buildCountQueryString(vals: {
   maxHarga: string;
   kondisi: string;
   kecamatan: string;
+  kelurahan: string;
   nego: boolean;
 }) {
   const params = new URLSearchParams();
@@ -90,6 +97,7 @@ function buildCountQueryString(vals: {
   if (vals.maxHarga) params.set("maxHarga", vals.maxHarga);
   if (vals.kondisi) params.set("kondisi", vals.kondisi);
   if (vals.kecamatan) params.set("kecamatan", vals.kecamatan);
+  if (vals.kelurahan) params.set("kelurahan", vals.kelurahan);
   if (vals.nego) params.set("nego", "1");
   return params.toString();
 }
@@ -111,6 +119,8 @@ export function ExploreFilterForm({
   const [maxHarga, setMaxHarga] = useState(initialFilters.maxHarga ?? "");
   const [kondisi, setKondisi] = useState(initialFilters.kondisi ?? "");
   const [kecamatan, setKecamatan] = useState(initialFilters.kecamatan ?? "");
+  const [kelurahan, setKelurahan] = useState(initialFilters.kelurahan ?? "");
+  const kelurahanOptions = getKelurahanByKecamatan(kecamatan);
   const [nego, setNego] = useState(initialFilters.nego === "1");
   const [urutan, setUrutan] = useState(initialFilters.urutan ?? "terbaru");
 
@@ -133,6 +143,7 @@ export function ExploreFilterForm({
     setMaxHarga(initialFilters.maxHarga ?? "");
     setKondisi(initialFilters.kondisi ?? "");
     setKecamatan(initialFilters.kecamatan ?? "");
+    setKelurahan(initialFilters.kelurahan ?? "");
     setNego(initialFilters.nego === "1");
     setUrutan(initialFilters.urutan ?? "terbaru");
     setLiveCount(initialTotalCount);
@@ -143,6 +154,7 @@ export function ExploreFilterForm({
       maxHarga: initialFilters.maxHarga ?? "",
       kondisi: initialFilters.kondisi ?? "",
       kecamatan: initialFilters.kecamatan ?? "",
+      kelurahan: initialFilters.kelurahan ?? "",
       nego: initialFilters.nego === "1",
     });
   }, [
@@ -152,6 +164,7 @@ export function ExploreFilterForm({
     initialFilters.maxHarga,
     initialFilters.kondisi,
     initialFilters.kecamatan,
+    initialFilters.kelurahan,
     initialFilters.nego,
     initialFilters.urutan,
     initialTotalCount,
@@ -183,6 +196,7 @@ export function ExploreFilterForm({
       maxHarga,
       kondisi,
       kecamatan,
+      kelurahan,
       nego,
     });
 
@@ -217,7 +231,7 @@ export function ExploreFilterForm({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [q, kategori, minHarga, maxHarga, kondisi, kecamatan, nego]);
+  }, [q, kategori, minHarga, maxHarga, kondisi, kecamatan, kelurahan, nego]);
 
   // Jumlah filter aktif pada URL saat ini (untuk badge di tombol Saring mobile)
   const activeSheetFilterCount = [
@@ -225,6 +239,7 @@ export function ExploreFilterForm({
     Boolean(initialFilters.minHarga || initialFilters.maxHarga),
     Boolean(initialFilters.kondisi),
     Boolean(initialFilters.kecamatan),
+    Boolean(initialFilters.kelurahan),
     initialFilters.nego === "1",
     Boolean(initialFilters.urutan && initialFilters.urutan !== "terbaru"),
   ].filter(Boolean).length;
@@ -245,6 +260,7 @@ export function ExploreFilterForm({
       maxHarga,
       kondisi,
       kecamatan,
+      kelurahan,
       nego,
       urutan,
     });
@@ -260,6 +276,7 @@ export function ExploreFilterForm({
     setMaxHarga("");
     setKondisi("");
     setKecamatan("");
+    setKelurahan("");
     setNego(false);
     setUrutan("terbaru");
   }
@@ -423,7 +440,10 @@ export function ExploreFilterForm({
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 pr-8 md:mx-0 md:px-0 md:pr-4">
           <button
             type="button"
-            onClick={() => setKecamatan("")}
+            onClick={() => {
+              setKecamatan("");
+              setKelurahan("");
+            }}
             className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kecamatan === ""
                 ? "bg-brand-600 text-white border-brand-600"
@@ -438,7 +458,10 @@ export function ExploreFilterForm({
               <button
                 key={kec.slug}
                 type="button"
-                onClick={() => setKecamatan(active ? "" : kec.nama)}
+                onClick={() => {
+                  setKecamatan(active ? "" : kec.nama);
+                  setKelurahan("");
+                }}
                 className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
@@ -452,7 +475,48 @@ export function ExploreFilterForm({
         </div>
       </div>
 
-      {/* 5. Urutkan: chips satu baris */}
+      {/* 5. Kelurahan: mengikuti kecamatan terpilih, kosong bila belum dipilih */}
+      <div className="space-y-1.5">
+        <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
+          Kelurahan
+        </span>
+        {kecamatan ? (
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 pr-8 md:mx-0 md:px-0 md:pr-4">
+            <button
+              type="button"
+              onClick={() => setKelurahan("")}
+              className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                kelurahan === ""
+                  ? "bg-brand-600 text-white border-brand-600"
+                  : "bg-page text-ink border-line hover:opacity-85"
+              }`}
+            >
+              Semua Kelurahan
+            </button>
+            {kelurahanOptions.map((nama) => {
+              const active = kelurahan === nama;
+              return (
+                <button
+                  key={nama}
+                  type="button"
+                  onClick={() => setKelurahan(active ? "" : nama)}
+                  className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                    active
+                      ? "bg-brand-600 text-white border-brand-600"
+                      : "bg-page text-ink border-line hover:opacity-85"
+                  }`}
+                >
+                  {nama}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-xs text-muted">Pilih kecamatan dulu</p>
+        )}
+      </div>
+
+      {/* 6. Urutkan: chips satu baris */}
       <div className="space-y-1.5">
         <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
           Urutkan
@@ -478,7 +542,7 @@ export function ExploreFilterForm({
         </div>
       </div>
 
-      {/* 6. Hanya yang bisa nego: toggle switch satu baris */}
+      {/* 7. Hanya yang bisa nego: toggle switch satu baris */}
       <div className="flex items-center justify-between gap-3 pt-1">
         <span className="text-xs sm:text-sm font-semibold text-ink">
           Hanya yang bisa nego

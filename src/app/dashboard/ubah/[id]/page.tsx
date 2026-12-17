@@ -22,9 +22,9 @@ export default async function UbahListingPage({
   const [{ data: listing }, categories, kecamatanList] = await Promise.all([
     supabase
       .from("listings")
-      .select(
-        "id, seller_id, category_id, judul, deskripsi, harga, bisa_nego, kondisi, kecamatan, status, listing_images(url, urutan)"
-      )
+      // select * supaya kolom kelurahan ikut terbaca sesudah migrasi 014,
+      // dan halaman tetap jalan sebelum migrasi (kelurahan belum ada)
+      .select("*, listing_images(url, urutan)")
       .eq("id", id)
       .eq("seller_id", user.id)
       .single(),
@@ -67,6 +67,7 @@ export default async function UbahListingPage({
           bisa_nego: listing.bisa_nego,
           kondisi: listing.kondisi as Kondisi,
           kecamatan: listing.kecamatan,
+          kelurahan: listing.kelurahan ?? null,
           deskripsi: listing.deskripsi,
           imageUrls,
         }}

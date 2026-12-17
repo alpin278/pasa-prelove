@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     maxHarga: searchParams.get("maxHarga") ?? undefined,
     kondisi: searchParams.get("kondisi") ?? undefined,
     kecamatan: searchParams.get("kecamatan") ?? undefined,
+    kelurahan: searchParams.get("kelurahan") ?? undefined,
     nego: searchParams.get("nego") ?? undefined,
   });
 

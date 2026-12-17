@@ -10,6 +10,7 @@ import {
   LISTING_ACTIVE_DAYS,
   MAX_LISTING_IMAGES,
   generateListingSlug,
+  isValidKelurahan,
   type Kondisi,
 } from "@/lib/constants";
 
@@ -20,6 +21,7 @@ export interface ListingMutationInput {
   bisa_nego: boolean;
   kondisi: Kondisi;
   kecamatan: string;
+  kelurahan?: string | null;
   deskripsi: string;
   imageUrls: string[];
 }
@@ -30,6 +32,18 @@ export interface ListingActionResult {
   listingId?: string;
   slug?: string;
   transactionCode?: string;
+}
+
+/**
+ * Mendeteksi galat kolom kelurahan yang belum ada (migrasi 014 belum
+ * diterapkan), supaya simpan barang tetap jalan sebelum migrasi masuk.
+ */
+function isMissingKelurahanColumn(
+  error: { message?: string; code?: string } | null
+): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return msg.includes("kelurahan");
 }
 
 function validateListingInput(input: ListingMutationInput): string | null {
@@ -47,6 +61,10 @@ function validateListingInput(input: ListingMutationInput): string | null {
   }
   if (!KECAMATAN_PADANG.some((k) => k.nama === input.kecamatan)) {
     return "Kecamatan wajib dipilih dari 11 kecamatan Kota Padang.";
+  }
+  const rawKelurahan = (input.kelurahan ?? "").trim();
+  if (rawKelurahan && !isValidKelurahan(input.kecamatan, rawKelurahan)) {
+    return "Kelurahan harus termasuk kecamatan yang dipilih.";
   }
   if (!input.deskripsi || input.deskripsi.trim().length < 5) {
     return "Deskripsi barang minimal 5 karakter.";
@@ -101,23 +119,39 @@ export async function createListingAction(
     Date.now() + LISTING_ACTIVE_DAYS * 24 * 60 * 60 * 1000
   ).toISOString();
 
-  const { data: created, error: createError } = await supabase
+  const basePayload = {
+    seller_id: user.id,
+    category_id: input.category_id,
+    slug,
+    judul: input.judul.trim(),
+    deskripsi: input.deskripsi.trim(),
+    harga: Math.round(input.harga),
+    bisa_nego: Boolean(input.bisa_nego),
+    kondisi: input.kondisi,
+    kecamatan: input.kecamatan,
+    kelurahan: (input.kelurahan ?? "").trim() || null,
+    status: "aktif",
+    tayang_sampai: tayangSampai,
+  };
+
+  let { data: created, error: createError } = await supabase
     .from("listings")
-    .insert({
-      seller_id: user.id,
-      category_id: input.category_id,
-      slug,
-      judul: input.judul.trim(),
-      deskripsi: input.deskripsi.trim(),
-      harga: Math.round(input.harga),
-      bisa_nego: Boolean(input.bisa_nego),
-      kondisi: input.kondisi,
-      kecamatan: input.kecamatan,
-      status: "aktif",
-      tayang_sampai: tayangSampai,
-    })
+    .insert(basePayload)
     .select("id, slug")
     .single();
+
+  if (createError && isMissingKelurahanColumn(createError)) {
+    // Kolom kelurahan belum dimigrasi (014), simpan tanpa kelurahan dulu.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { kelurahan: _kelurahan, ...payloadTanpaKelurahan } = basePayload;
+    const retry = await supabase
+      .from("listings")
+      .insert(payloadTanpaKelurahan)
+      .select("id, slug")
+      .single();
+    created = retry.data;
+    createError = retry.error;
+  }
 
   if (createError || !created) {
     return {
@@ -188,21 +222,40 @@ export async function updateListingAction(
     };
   }
 
-  const { data: updated, error: updateError } = await supabase
+  const baseUpdate = {
+    category_id: input.category_id,
+    judul: input.judul.trim(),
+    deskripsi: input.deskripsi.trim(),
+    harga: Math.round(input.harga),
+    bisa_nego: Boolean(input.bisa_nego),
+    kondisi: input.kondisi,
+    kecamatan: input.kecamatan,
+    kelurahan: (input.kelurahan ?? "").trim() || null,
+  };
+
+  let { data: updated, error: updateError } = await supabase
     .from("listings")
-    .update({
-      category_id: input.category_id,
-      judul: input.judul.trim(),
-      deskripsi: input.deskripsi.trim(),
-      harga: Math.round(input.harga),
-      bisa_nego: Boolean(input.bisa_nego),
-      kondisi: input.kondisi,
-      kecamatan: input.kecamatan,
-    })
+    .update(baseUpdate)
     .eq("id", listingId)
     .eq("seller_id", user.id)
     .select("id, slug")
     .single();
+
+  if (updateError && isMissingKelurahanColumn(updateError)) {
+    // Kolom kelurahan belum dimigrasi (014), simpan tanpa kelurahan dulu
+    // supaya barang lama tetap bisa diubah.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { kelurahan: _kelurahan, ...updateTanpaKelurahan } = baseUpdate;
+    const retry = await supabase
+      .from("listings")
+      .update(updateTanpaKelurahan)
+      .eq("id", listingId)
+      .eq("seller_id", user.id)
+      .select("id, slug")
+      .single();
+    updated = retry.data;
+    updateError = retry.error;
+  }
 
   if (updateError || !updated) {
     return {

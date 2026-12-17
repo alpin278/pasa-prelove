@@ -10,6 +10,7 @@ import {
   KONDISI_OPTIONS,
   MAX_LISTING_IMAGES,
   extractPureDigits,
+  getKelurahanByKecamatan,
   type Kondisi,
 } from "@/lib/constants";
 import type { Category, KecamatanItem } from "@/lib/types";
@@ -41,6 +42,7 @@ interface ListingFormProps {
     bisa_nego: boolean;
     kondisi: Kondisi;
     kecamatan: string;
+    kelurahan?: string | null;
     deskripsi: string;
     imageUrls: string[];
   };
@@ -74,6 +76,8 @@ export function ListingForm({
   const [kecamatan, setKecamatan] = useState(
     initialData?.kecamatan ?? defaultKecamatan ?? "Padang Barat"
   );
+  const [kelurahan, setKelurahan] = useState(initialData?.kelurahan ?? "");
+  const kelurahanOptions = getKelurahanByKecamatan(kecamatan);
   const [deskripsi, setDeskripsi] = useState(initialData?.deskripsi ?? "");
 
   const [photos, setPhotos] = useState<PhotoItem[]>(
@@ -196,6 +200,7 @@ export function ListingForm({
         bisa_nego: bisaNego,
         kondisi,
         kecamatan,
+        kelurahan: kelurahan || null,
         deskripsi,
         imageUrls: photos.map((p) => p.url),
       };
@@ -342,8 +347,8 @@ export function ListingForm({
         />
       </div>
 
-      {/* Kategori & Kecamatan */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Kategori, Kecamatan & Kelurahan */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
           <label
             htmlFor="category_id"
@@ -378,7 +383,10 @@ export function ListingForm({
           <CustomSelect
             id="kecamatan"
             value={kecamatan}
-            onChange={setKecamatan}
+            onChange={(val) => {
+              setKecamatan(val);
+              setKelurahan("");
+            }}
             triggerBg="surface"
             size="md"
             ariaLabel="Kecamatan di Kota Padang"
@@ -389,6 +397,37 @@ export function ListingForm({
               icon: "bi-geo-alt",
             }))}
           />
+        </div>
+
+        <div>
+          <label
+            htmlFor="kelurahan"
+            className="block text-sm font-semibold text-ink mb-1"
+          >
+            Kelurahan
+          </label>
+          <CustomSelect
+            id="kelurahan"
+            value={kelurahan}
+            onChange={setKelurahan}
+            triggerBg="surface"
+            size="md"
+            ariaLabel="Kelurahan di kecamatan terpilih"
+            defaultIcon="bi-pin-map"
+            placeholder="Pilih kelurahan..."
+            options={[
+              { value: "", label: "Belum dipilih", icon: "bi-pin-map" },
+              ...kelurahanOptions.map((nama) => ({
+                value: nama,
+                label: nama,
+                icon: "bi-pin-map",
+              })),
+            ]}
+          />
+          <p className="text-[11px] text-muted mt-1">
+            Kawasan barang, contoh Tunggul Hitam, Siteba, Lubuk Buaya. Boleh
+            dikosongkan.
+          </p>
         </div>
       </div>
 

@@ -28,6 +28,7 @@ export interface ExploreFilters {
   maxHarga?: string;
   kondisi?: string;
   kecamatan?: string;
+  kelurahan?: string;
   nego?: string;
   urutan?: string;
   limit?: number;
@@ -77,6 +78,7 @@ function mapEnrichedRow(raw: Record<string, unknown>): ListingWithRelations {
     bisa_nego: Boolean(raw.bisa_nego),
     kondisi: raw.kondisi as ListingWithRelations["kondisi"],
     kecamatan: String(raw.kecamatan),
+    kelurahan: (raw.kelurahan as string | null) ?? null,
     status: raw.status as ListingWithRelations["status"],
     tayang_sampai: String(raw.tayang_sampai),
     dibuat_pada: String(raw.dibuat_pada),
@@ -139,6 +141,7 @@ async function attachPublicSellersFallback(
         bisa_nego: Boolean(raw.bisa_nego),
         kondisi: raw.kondisi as ListingWithRelations["kondisi"],
         kecamatan: String(raw.kecamatan),
+        kelurahan: (raw.kelurahan as string | null) ?? null,
         status: raw.status as ListingWithRelations["status"],
         tayang_sampai: String(raw.tayang_sampai),
         dibuat_pada: String(raw.dibuat_pada),
@@ -223,6 +226,7 @@ function normalizeFiltersKey(filters: ExploreFilters): string {
     maxHarga: filters.maxHarga || "",
     kondisi: filters.kondisi || "",
     kecamatan: filters.kecamatan || "",
+    kelurahan: filters.kelurahan || "",
     nego: filters.nego === "1" || filters.nego === "true" ? "1" : "",
     urutan: filters.urutan || "terbaru",
     limit: filters.limit ?? 24,
@@ -278,6 +282,11 @@ async function fetchPublicListingsUncached(
   if (filters.kecamatan) {
     enrichedQuery = enrichedQuery.eq("kecamatan", filters.kecamatan);
   }
+  if (filters.kelurahan) {
+    // Sebelum migrasi 014 kolom ini belum ada di view, query gagal dan
+    // jalur fallback di bawah yang menjawab (hasil kosong, halaman jalan).
+    enrichedQuery = enrichedQuery.eq("kelurahan", filters.kelurahan);
+  }
   if (filters.nego === "1" || filters.nego === "true") {
     enrichedQuery = enrichedQuery.eq("bisa_nego", true);
   }
@@ -308,12 +317,9 @@ async function fetchPublicListingsUncached(
   let fallbackQuery = supabase
     .from("listings")
     .select(
-      `
-      id, seller_id, category_id, slug, judul, deskripsi, harga, bisa_nego,
-      kondisi, kecamatan, status, tayang_sampai, dibuat_pada, diperbarui_pada,
-      categories(id, nama, slug, ikon, urutan),
-      listing_images(id, listing_id, url, urutan)
-    `
+      // * supaya kelurahan ikut terbaca sesudah migrasi 014 dan query
+      // tetap jalan sebelum kolomnya ada
+      `*, categories(id, nama, slug, ikon, urutan), listing_images(id, listing_id, url, urutan)`
     )
     .eq("status", "aktif")
     .gt("tayang_sampai", nowIso);
@@ -338,6 +344,9 @@ async function fetchPublicListingsUncached(
   }
   if (filters.kecamatan) {
     fallbackQuery = fallbackQuery.eq("kecamatan", filters.kecamatan);
+  }
+  if (filters.kelurahan) {
+    fallbackQuery = fallbackQuery.eq("kelurahan", filters.kelurahan);
   }
   if (filters.nego === "1" || filters.nego === "true") {
     fallbackQuery = fallbackQuery.eq("bisa_nego", true);
@@ -422,6 +431,10 @@ async function fetchPublicListingsCountUncached(
   if (filters.kecamatan) {
     query = query.eq("kecamatan", filters.kecamatan);
   }
+  if (filters.kelurahan) {
+    // Sebelum migrasi 014 count gagal dan terbaca 0, sesuai isi data.
+    query = query.eq("kelurahan", filters.kelurahan);
+  }
   if (filters.nego === "1" || filters.nego === "true") {
     query = query.eq("bisa_nego", true);
   }
@@ -468,12 +481,9 @@ async function fetchListingBySlugUncached(
   const { data } = await supabase
     .from("listings")
     .select(
-      `
-      id, seller_id, category_id, slug, judul, deskripsi, harga, bisa_nego,
-      kondisi, kecamatan, status, tayang_sampai, dibuat_pada, diperbarui_pada,
-      categories(id, nama, slug, ikon, urutan),
-      listing_images(id, listing_id, url, urutan)
-    `
+      // * supaya kelurahan ikut terbaca sesudah migrasi 014 dan query
+      // tetap jalan sebelum kolomnya ada
+      `*, categories(id, nama, slug, ikon, urutan), listing_images(id, listing_id, url, urutan)`
     )
     .eq("slug", slug)
     .in("status", ["aktif", "terjual"])
@@ -563,12 +573,7 @@ async function fetchSellerPublicDataUncached(sellerId: string): Promise<{
     const { data: activeRaw } = await supabase
       .from("listings")
       .select(
-        `
-        id, seller_id, category_id, slug, judul, deskripsi, harga, bisa_nego,
-        kondisi, kecamatan, status, tayang_sampai, dibuat_pada, diperbarui_pada,
-        categories(id, nama, slug, ikon, urutan),
-        listing_images(id, listing_id, url, urutan)
-      `
+        `*, categories(id, nama, slug, ikon, urutan), listing_images(id, listing_id, url, urutan)`
       )
       .eq("seller_id", sellerId)
       .eq("status", "aktif")

@@ -76,7 +76,7 @@ export function ListingCard({ listing }: { listing: ListingWithRelations }) {
           <div className="space-y-1.5">
             <p className="text-[12px] text-muted flex items-center gap-1 min-w-0">
               <i className="bi bi-geo-alt shrink-0" aria-hidden="true" />
-              <span className="truncate">{listing.kecamatan}</span>
+              <span className="truncate">{listing.kelurahan ? `${listing.kelurahan}, ${listing.kecamatan}` : listing.kecamatan}</span>
             </p>
 
             <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-line/60 min-w-0">

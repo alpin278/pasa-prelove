@@ -20,6 +20,7 @@ interface JelajahSearchParams {
   maxHarga?: string;
   kondisi?: string;
   kecamatan?: string;
+  kelurahan?: string;
   nego?: string;
   urutan?: string;
 }
@@ -121,6 +122,7 @@ export default async function JelajahPage({
     maxHarga: filters.maxHarga,
     kondisi: filters.kondisi,
     kecamatan: filters.kecamatan,
+    kelurahan: filters.kelurahan,
     nego: filters.nego,
     urutan: filters.urutan,
   };
@@ -175,7 +177,10 @@ export default async function JelajahPage({
                   : ""}{" "}
                 barang aktif
                 {filters.q ? ` untuk "${filters.q}"` : ""}
-                {filters.kecamatan ? ` di ${filters.kecamatan}` : ""}
+                {filters.kelurahan ? ` di ${filters.kelurahan}` : ""}
+                {filters.kecamatan
+                  ? `${filters.kelurahan ? ", " : " di "}${filters.kecamatan}`
+                  : ""}
               </p>
             </div>
 

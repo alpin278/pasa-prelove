@@ -85,7 +85,16 @@ export function ExploreActiveFilters({
     chips.push({
       key: "kecamatan",
       label: filters.kecamatan,
-      removeKeys: ["kecamatan"],
+      // Menghapus kecamatan ikut menghapus kelurahan di bawahnya
+      removeKeys: ["kecamatan", "kelurahan"],
+    });
+  }
+
+  if (filters.kelurahan) {
+    chips.push({
+      key: "kelurahan",
+      label: filters.kelurahan,
+      removeKeys: ["kelurahan"],
     });
   }
 
@@ -116,6 +125,7 @@ export function ExploreActiveFilters({
       ["maxHarga", filters.maxHarga],
       ["kondisi", filters.kondisi],
       ["kecamatan", filters.kecamatan],
+      ["kelurahan", filters.kelurahan],
       ["nego", filters.nego],
       ["urutan", filters.urutan],
     ];

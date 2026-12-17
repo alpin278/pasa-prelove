@@ -57,6 +57,7 @@ export interface Listing {
   bisa_nego: boolean;
   kondisi: Kondisi;
   kecamatan: string;
+  kelurahan?: string | null;
   status: ListingStatus;
   tayang_sampai: string;
   dibuat_pada: string;

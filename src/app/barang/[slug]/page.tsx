@@ -38,7 +38,7 @@ export async function generateMetadata({
   const pageDesc =
     cleanDesc.length >= 40
       ? cleanDesc.slice(0, 158)
-      : `${listing.kondisi} di ${listing.kecamatan}, Kota Padang. ${cleanDesc}`;
+      : `${listing.kondisi} di ${listing.kelurahan ? `${listing.kelurahan}, ` : ""}${listing.kecamatan}, Kota Padang. ${cleanDesc}`;
   const canonicalUrl = `${SITE_URL}/barang/${listing.slug}`;
 
   return {
@@ -201,7 +201,9 @@ export default async function DetailBarangPage({
             <div className="grid grid-cols-2 gap-2 text-xs text-muted pt-2 border-t border-line">
               <div>
                 <i className="bi bi-geo-alt mr-1" aria-hidden="true" />
-                {listing.kecamatan}, Padang
+                {listing.kelurahan
+                  ? `${listing.kelurahan}, ${listing.kecamatan}, Padang`
+                  : `${listing.kecamatan}, Padang`}
               </div>
               <div>
                 <i className="bi bi-tag mr-1" aria-hidden="true" />
