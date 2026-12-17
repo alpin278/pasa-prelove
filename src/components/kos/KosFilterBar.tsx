@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import {
@@ -48,6 +48,29 @@ export function KosFilterBar({
   const [onlyAvailable, setOnlyAvailable] = useState(
     initialFilters.onlyAvailable
   );
+
+  // Sinkronkan state saat URL berubah dari luar, misalnya tombol back,
+  // supaya chip dan pilihan yang tampil selalu sama dengan hasil daftarnya.
+  const fasilitasKey = initialFilters.fasilitas.join(",");
+  useEffect(() => {
+    setTipe(initialFilters.tipe);
+    setKecamatan(initialFilters.kecamatan);
+    setKelurahan(initialFilters.kelurahan);
+    setKampus(initialFilters.kampus);
+    setMaxHarga(initialFilters.maxHarga);
+    setUrutan(initialFilters.urutan || "terbaru");
+    setFasilitas(fasilitasKey ? fasilitasKey.split(",") : []);
+    setOnlyAvailable(initialFilters.onlyAvailable);
+  }, [
+    initialFilters.tipe,
+    initialFilters.kecamatan,
+    initialFilters.kelurahan,
+    initialFilters.kampus,
+    initialFilters.maxHarga,
+    initialFilters.urutan,
+    initialFilters.onlyAvailable,
+    fasilitasKey,
+  ]);
 
   function pushFilters(next: {
     tipe: string;

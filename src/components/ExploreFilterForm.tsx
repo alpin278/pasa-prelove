@@ -130,6 +130,7 @@ export function ExploreFilterForm({
   // Touch drag-to-close on mobile bottom sheet handle
   const touchStartYRef = useRef<number | null>(null);
   const lastFetchedQueryRef = useRef<string | null>(null);
+  const lastNavigatedUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -233,6 +234,32 @@ export function ExploreFilterForm({
     };
   }, [q, kategori, minHarga, maxHarga, kondisi, kecamatan, kelurahan, nego]);
 
+  // Ketikan kata kunci dan harga manual berlaku sendiri sesudah berhenti
+  // mengetik sebentar, tanpa tombol Terapkan. Enter tetap langsung.
+  useEffect(() => {
+    const appliedQ = initialFilters.q ?? "";
+    const appliedMin = initialFilters.minHarga ?? "";
+    const appliedMax = initialFilters.maxHarga ?? "";
+    if (q === appliedQ && minHarga === appliedMin && maxHarga === appliedMax) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      navigateWith({
+        q,
+        kategori,
+        minHarga,
+        maxHarga,
+        kondisi,
+        kecamatan,
+        kelurahan,
+        nego,
+        urutan,
+      });
+    }, 500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, minHarga, maxHarga]);
+
   // Jumlah filter aktif pada URL saat ini (untuk badge di tombol Saring mobile)
   const activeSheetFilterCount = [
     Boolean(initialFilters.kategori),
@@ -244,16 +271,20 @@ export function ExploreFilterForm({
     Boolean(initialFilters.urutan && initialFilters.urutan !== "terbaru"),
   ].filter(Boolean).length;
 
-  function applyFilters(closeAfter = false) {
-    if (q.trim() || kategori || kecamatan) {
-      recordHabitSignal({
-        keyword: q.trim() || undefined,
-        categorySlug: kategori || undefined,
-        kecamatan: kecamatan || undefined,
-        weight: 3,
-      });
-    }
-    const url = buildFilterUrl({
+  type FilterState = {
+    q: string;
+    kategori: string;
+    minHarga: string;
+    maxHarga: string;
+    kondisi: string;
+    kecamatan: string;
+    kelurahan: string;
+    nego: boolean;
+    urutan: string;
+  };
+
+  function currentState(): FilterState {
+    return {
       q,
       kategori,
       minHarga,
@@ -263,11 +294,37 @@ export function ExploreFilterForm({
       kelurahan,
       nego,
       urutan,
-    });
+    };
+  }
+
+  function navigateWith(vals: FilterState, closeAfter = false) {
+    if (vals.q.trim() || vals.kategori || vals.kecamatan) {
+      recordHabitSignal({
+        keyword: vals.q.trim() || undefined,
+        categorySlug: vals.kategori || undefined,
+        kecamatan: vals.kecamatan || undefined,
+        weight: 3,
+      });
+    }
     if (closeAfter) setSheetOpen(false);
+    const url = buildFilterUrl(vals);
+    if (lastNavigatedUrlRef.current === url) return;
+    lastNavigatedUrlRef.current = url;
     startTransition(() => {
       router.push(url, { scroll: false });
     });
+  }
+
+  // Tombol Terapkan dan Enter, untuk ketikan kata kunci dan harga manual.
+  function applyFilters(closeAfter = false) {
+    navigateWith(currentState(), closeAfter);
+  }
+
+  // Chip dan saklar langsung berlaku begitu ditekan, tanpa menunggu Terapkan.
+  // Di bottom sheet mobile sheet tetap terbuka supaya bisa memilih beberapa
+  // chip berurutan, hasilnya sudah berubah di belakang sheet.
+  function applyInstant(overrides: Partial<FilterState>) {
+    navigateWith({ ...currentState(), ...overrides });
   }
 
   function handleResetDraft() {
@@ -279,6 +336,16 @@ export function ExploreFilterForm({
     setKelurahan("");
     setNego(false);
     setUrutan("terbaru");
+    applyInstant({
+      kategori: "",
+      minHarga: "",
+      maxHarga: "",
+      kondisi: "",
+      kecamatan: "",
+      kelurahan: "",
+      nego: false,
+      urutan: "terbaru",
+    });
   }
 
   function handleResetAllAndNavigate() {
@@ -292,13 +359,11 @@ export function ExploreFilterForm({
 
   function handlePricePreset(min: string, max: string) {
     const isSame = minHarga === min && maxHarga === max;
-    if (isSame) {
-      setMinHarga("");
-      setMaxHarga("");
-    } else {
-      setMinHarga(min);
-      setMaxHarga(max);
-    }
+    const nextMin = isSame ? "" : min;
+    const nextMax = isSame ? "" : max;
+    setMinHarga(nextMin);
+    setMaxHarga(nextMax);
+    applyInstant({ minHarga: nextMin, maxHarga: nextMax });
   }
 
   function handleMobileSearchSubmit(e: React.FormEvent) {
@@ -319,11 +384,9 @@ export function ExploreFilterForm({
     touchStartYRef.current = null;
   }
 
-  const applyButtonLabel = isPending
+  const sheetButtonLabel = isPending
     ? "Memuat..."
-    : counting
-    ? "Menghitung..."
-    : `Terapkan (${liveCount.toLocaleString("id-ID")} barang)`;
+    : `Lihat hasil (${liveCount.toLocaleString("id-ID")} barang)`;
 
   const chipControls = (
     <div className="space-y-2.5">
@@ -335,7 +398,7 @@ export function ExploreFilterForm({
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
-            onClick={() => setKategori("")}
+            onClick={() => { setKategori(""); applyInstant({ kategori: "" }); }}
             className={`px-2.5 py-1 rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kategori === ""
                 ? "bg-brand-600 text-white border-brand-600"
@@ -350,7 +413,7 @@ export function ExploreFilterForm({
               <button
                 key={cat.slug}
                 type="button"
-                onClick={() => setKategori(active ? "" : cat.slug)}
+                onClick={() => { const next = active ? "" : cat.slug; setKategori(next); applyInstant({ kategori: next }); }}
                 className={`px-2.5 py-1 rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
@@ -418,7 +481,7 @@ export function ExploreFilterForm({
               <button
                 key={opt.label}
                 type="button"
-                onClick={() => setKondisi(opt.value)}
+                onClick={() => { setKondisi(opt.value); applyInstant({ kondisi: opt.value }); }}
                 className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
@@ -443,6 +506,7 @@ export function ExploreFilterForm({
             onClick={() => {
               setKecamatan("");
               setKelurahan("");
+              applyInstant({ kecamatan: "", kelurahan: "" });
             }}
             className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kecamatan === ""
@@ -459,8 +523,10 @@ export function ExploreFilterForm({
                 key={kec.slug}
                 type="button"
                 onClick={() => {
-                  setKecamatan(active ? "" : kec.nama);
+                  const next = active ? "" : kec.nama;
+                  setKecamatan(next);
                   setKelurahan("");
+                  applyInstant({ kecamatan: next, kelurahan: "" });
                 }}
                 className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
@@ -484,7 +550,7 @@ export function ExploreFilterForm({
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
-              onClick={() => setKelurahan("")}
+              onClick={() => { setKelurahan(""); applyInstant({ kelurahan: "" }); }}
               className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                 kelurahan === ""
                   ? "bg-brand-600 text-white border-brand-600"
@@ -499,7 +565,7 @@ export function ExploreFilterForm({
                 <button
                   key={nama}
                   type="button"
-                  onClick={() => setKelurahan(active ? "" : nama)}
+                  onClick={() => { const next = active ? "" : nama; setKelurahan(next); applyInstant({ kelurahan: next }); }}
                   className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                     active
                       ? "bg-brand-600 text-white border-brand-600"
@@ -528,7 +594,7 @@ export function ExploreFilterForm({
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => setUrutan(opt.value)}
+                onClick={() => { setUrutan(opt.value); applyInstant({ urutan: opt.value }); }}
                 className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
@@ -552,7 +618,7 @@ export function ExploreFilterForm({
           role="switch"
           aria-checked={nego}
           aria-label="Hanya yang bisa nego"
-          onClick={() => setNego((prev) => !prev)}
+          onClick={() => { const next = !nego; setNego(next); applyInstant({ nego: next }); }}
           className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-opacity duration-150 cursor-pointer ${
             nego
               ? "bg-brand-600 border-brand-600"
@@ -645,13 +711,11 @@ export function ExploreFilterForm({
 
           {chipControls}
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className="w-full py-2.5 px-4 rounded-[12px] bg-brand-600 hover:opacity-95 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold tabular-nums transition-[transform,opacity] duration-150 cursor-pointer"
-          >
-            {applyButtonLabel}
-          </button>
+          <p className="text-[11px] text-muted tabular-nums" aria-live="polite">
+            {isPending || counting
+              ? "Memperbarui hasil..."
+              : `${liveCount.toLocaleString("id-ID")} barang cocok, filter langsung berlaku`}
+          </p>
         </form>
       </aside>
 
@@ -726,7 +790,7 @@ export function ExploreFilterForm({
                   onClick={() => applyFilters(true)}
                   className="flex-1 py-2.5 px-4 rounded-[12px] bg-brand-600 hover:opacity-95 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold tabular-nums transition-[transform,opacity] duration-150 cursor-pointer"
                 >
-                  {applyButtonLabel}
+                  {sheetButtonLabel}
                 </button>
               </div>
             </div>
