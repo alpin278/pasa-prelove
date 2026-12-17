@@ -406,12 +406,12 @@ export function ExploreFilterForm({
         </div>
       </div>
 
-      {/* 3. Kondisi: chips satu baris */}
+      {/* 3. Kondisi: chips membungkus ke baris berikutnya */}
       <div className="space-y-1.5">
         <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
           Kondisi
         </span>
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap">
+        <div className="flex flex-wrap gap-1.5">
           {KONDISI_CHIPS.map((opt) => {
             const active = kondisi === opt.value;
             return (
@@ -419,7 +419,7 @@ export function ExploreFilterForm({
                 key={opt.label}
                 type="button"
                 onClick={() => setKondisi(opt.value)}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -432,19 +432,19 @@ export function ExploreFilterForm({
         </div>
       </div>
 
-      {/* 4. Kecamatan: geser horizontal satu baris, chip berikutnya mengintip di tepi */}
+      {/* 4. Kecamatan: chips membungkus, nama panjang tampil utuh */}
       <div className="space-y-1.5">
         <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
           Kecamatan
         </span>
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 pr-8 md:mx-0 md:px-0 md:pr-4">
+        <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => {
               setKecamatan("");
               setKelurahan("");
             }}
-            className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+            className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kecamatan === ""
                 ? "bg-brand-600 text-white border-brand-600"
                 : "bg-page text-ink border-line hover:opacity-85"
@@ -462,7 +462,7 @@ export function ExploreFilterForm({
                   setKecamatan(active ? "" : kec.nama);
                   setKelurahan("");
                 }}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -481,11 +481,11 @@ export function ExploreFilterForm({
           Kelurahan
         </span>
         {kecamatan ? (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 pr-8 md:mx-0 md:px-0 md:pr-4">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setKelurahan("")}
-              className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                 kelurahan === ""
                   ? "bg-brand-600 text-white border-brand-600"
                   : "bg-page text-ink border-line hover:opacity-85"
@@ -500,7 +500,7 @@ export function ExploreFilterForm({
                   key={nama}
                   type="button"
                   onClick={() => setKelurahan(active ? "" : nama)}
-                  className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                     active
                       ? "bg-brand-600 text-white border-brand-600"
                       : "bg-page text-ink border-line hover:opacity-85"
@@ -516,12 +516,12 @@ export function ExploreFilterForm({
         )}
       </div>
 
-      {/* 6. Urutkan: chips satu baris */}
+      {/* 6. Urutkan: chips membungkus ke baris berikutnya */}
       <div className="space-y-1.5">
         <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
           Urutkan
         </span>
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap">
+        <div className="flex flex-wrap gap-1.5">
           {URUTAN_CHIPS.map((opt) => {
             const active = urutan === opt.value;
             return (
@@ -529,7 +529,7 @@ export function ExploreFilterForm({
                 key={opt.value}
                 type="button"
                 onClick={() => setUrutan(opt.value)}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -604,7 +604,7 @@ export function ExploreFilterForm({
       </div>
 
       {/* Desktop (>= 768px): Sidebar Saringan Kiri */}
-      <aside className="hidden md:block w-72 shrink-0 self-start sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-surface border border-line rounded-[20px] p-5 space-y-4">
+      <aside className="hidden md:block w-72 shrink-0 self-start sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto no-scrollbar bg-surface border border-line rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-ink flex items-center gap-2">
             <i className="bi bi-sliders text-brand-700" aria-hidden="true" />
@@ -707,7 +707,7 @@ export function ExploreFilterForm({
               </div>
 
               {/* Isi Saringan Padat (muat 1 layar 844px tanpa scroll internal) */}
-              <div className="flex-1 overflow-y-auto px-4 py-2.5">
+              <div className="flex-1 overflow-y-auto no-scrollbar px-4 py-2.5">
                 {chipControls}
               </div>
 
