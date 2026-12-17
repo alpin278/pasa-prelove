@@ -16,7 +16,7 @@ export interface KosLocationMapInnerProps {
   longitude: number;
   hasSelectedPoint: boolean;
   zoom: number;
-  height: number;
+  baseLayer: "peta" | "satelit";
   title?: string;
   onChange?: (next: KosLocationChangePayload) => void;
 }
@@ -42,13 +42,17 @@ export default function KosLocationMapInner({
   longitude,
   hasSelectedPoint,
   zoom,
-  height,
+  baseLayer,
   title,
   onChange,
 }: KosLocationMapInnerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const streetLayerRef = useRef<L.TileLayer | null>(null);
+  const satelliteLayerRef = useRef<L.TileLayer | null>(null);
+  const baseLayerRef = useRef(baseLayer);
+  baseLayerRef.current = baseLayer;
   const onChangeRef = useRef(onChange);
   const lastInternalCoordRef = useRef<{ lat: number; lng: number } | null>(null);
   const prevHasSelectedRef = useRef<boolean>(hasSelectedPoint);
@@ -78,11 +82,31 @@ export default function KosLocationMapInner({
       attributionControl: true,
     });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    const streetLayer = L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      }
+    );
+
+    // Ubin satelit gratis tanpa API key, Esri World Imagery
+    const satelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        attribution:
+          'Tiles &copy; <a href="https://www.esri.com" target="_blank" rel="noopener noreferrer">Esri</a> — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+      }
+    );
+
+    streetLayerRef.current = streetLayer;
+    satelliteLayerRef.current = satelliteLayer;
+    (baseLayerRef.current === "satelit" ? satelliteLayer : streetLayer).addTo(
+      map
+    );
 
     const marker = L.marker([latitude, longitude], {
       icon: createTealPinIcon(),
@@ -156,10 +180,31 @@ export default function KosLocationMapInner({
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
+      streetLayerRef.current = null;
+      satelliteLayerRef.current = null;
     };
     // Sengaja hanya dijalankan saat mount atau mode berubah; perubahan koordinat ditangani efek berikutnya
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // Ganti ubin dasar saat pengguna memilih Peta atau Satelit, tanpa
+  // menggeser pusat, zoom, maupun penanda yang sudah ditentukan
+  useEffect(() => {
+    const map = mapRef.current;
+    const streetLayer = streetLayerRef.current;
+    const satelliteLayer = satelliteLayerRef.current;
+    if (!map || !streetLayer || !satelliteLayer) return;
+
+    const activeLayer = baseLayer === "satelit" ? satelliteLayer : streetLayer;
+    const inactiveLayer =
+      baseLayer === "satelit" ? streetLayer : satelliteLayer;
+    if (map.hasLayer(inactiveLayer)) {
+      map.removeLayer(inactiveLayer);
+    }
+    if (!map.hasLayer(activeLayer)) {
+      activeLayer.addTo(map);
+    }
+  }, [baseLayer]);
 
   // Sinkronkan posisi penanda & pusat peta saat koordinat diperbarui dari luar
   // (memilih saran autocomplete, Gunakan Lokasi Saya, Periksa Tautan, atau Hapus titik)
@@ -209,8 +254,7 @@ export default function KosLocationMapInner({
           ? "Peta penentuan titik lokasi kos"
           : "Peta lokasi kos"
       }
-      style={{ height: `${height}px` }}
-      className="w-full select-none [&_.leaflet-control-attribution]:!bg-surface/90 [&_.leaflet-control-attribution]:!text-muted [&_.leaflet-control-attribution_a]:!text-brand-700 [&_.leaflet-bar_a]:!bg-surface [&_.leaflet-bar_a]:!text-ink [&_.leaflet-bar_a]:!border-line"
+      className="h-full w-full select-none [&_.leaflet-control-attribution]:!bg-surface/90 [&_.leaflet-control-attribution]:!text-muted [&_.leaflet-control-attribution_a]:!text-brand-700 [&_.leaflet-bar_a]:!bg-surface [&_.leaflet-bar_a]:!text-ink [&_.leaflet-bar_a]:!border-line"
     />
   );
 }

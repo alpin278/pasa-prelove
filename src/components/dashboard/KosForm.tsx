@@ -659,12 +659,11 @@ export function KosForm({
           }}
         />
 
-        {/* Peta Titik Kos: selalu tampil sejak form dibuka (pusat Padang zoom 13 bila belum ada titik, atau titik kos zoom 16 bila sudah ada) */}
+        {/* Peta Titik Kos: selalu tampil sejak form dibuka dan dibuat tinggi (pusat Padang zoom 13 bila belum ada titik, atau titik kos zoom 17 bila sudah ada) */}
         <KosLocationMap
           mode="edit"
           latitude={latitude}
           longitude={longitude}
-          height={260}
           onChange={({ latitude: nextLat, longitude: nextLng, googleMapsUrl: nextUrl }) => {
             setLatitude(nextLat);
             setLongitude(nextLng);

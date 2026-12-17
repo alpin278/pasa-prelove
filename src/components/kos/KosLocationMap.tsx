@@ -14,8 +14,16 @@ export const PADANG_MAP_DEFAULT_CENTER = {
 } as const;
 
 export const PADANG_MAP_DEFAULT_ZOOM = 13;
-export const KOS_SELECTED_EDIT_ZOOM = 16;
-export const KOS_READONLY_ZOOM = 15;
+export const KOS_SELECTED_EDIT_ZOOM = 17;
+export const KOS_READONLY_ZOOM = 17;
+
+export type KosMapBaseLayer = "peta" | "satelit";
+
+const MAP_LAYER_STORAGE_KEY = "pasa-kos-map-layer";
+
+function buildCoordMapsUrl(lat: number, lng: number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
 
 const LazyKosLocationMapInner = dynamic<KosLocationMapInnerProps>(
   () => import("./KosLocationMapInner"),
@@ -67,11 +75,73 @@ export function KosLocationMap({
 }: KosLocationMapProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(mode === "edit");
+  const [baseLayer, setBaseLayer] = useState<KosMapBaseLayer>("peta");
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  // Ingat pilihan tampilan terakhir pengguna (Peta atau Satelit)
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(MAP_LAYER_STORAGE_KEY);
+      if (saved === "satelit" || saved === "peta") {
+        setBaseLayer(saved);
+      }
+    } catch {
+      // localStorage tidak tersedia, pakai tampilan Peta bawaan
+    }
+  }, []);
+
+  function handleBaseLayerChange(next: KosMapBaseLayer) {
+    setBaseLayer(next);
+    try {
+      window.localStorage.setItem(MAP_LAYER_STORAGE_KEY, next);
+    } catch {
+      // Abaikan bila localStorage tidak tersedia
+    }
+  }
+
+  function handleUseMyLocation() {
+    setGeoError(null);
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoError("Peramban Anda tidak mendukung fitur geolokasi.");
+      return;
+    }
+
+    setGeoLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        onChange?.({
+          latitude: lat,
+          longitude: lng,
+          googleMapsUrl: buildCoordMapsUrl(lat, lng),
+        });
+        setGeoLoading(false);
+      },
+      (err) => {
+        setGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? "Izin lokasi ditolak. Aktifkan izin lokasi di peramban Anda."
+            : "Gagal mengambil lokasi perangkat saat ini."
+        );
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   const hasSelectedPoint = isValidKosCoordinate(latitude, longitude);
   const shouldRender = mode === "edit" || hasSelectedPoint;
 
-  const resolvedHeight = height ?? (mode === "edit" ? 260 : 320);
+  // Peta form dibuat tinggi dan responsif supaya area sekitar titik terlihat
+  // luas, terutama di ponsel. Halaman detail memakai tinggi tetapnya sendiri.
+  const resolvedHeight =
+    height !== undefined
+      ? `${height}px`
+      : mode === "edit"
+      ? "clamp(340px, 52dvh, 440px)"
+      : "320px";
   const resolvedZoom =
     zoom ??
     (mode === "edit"
@@ -143,7 +213,7 @@ export function KosLocationMap({
       )}
 
       <div
-        style={{ height: `${resolvedHeight}px` }}
+        style={{ height: resolvedHeight }}
         className="relative isolate z-0 w-full overflow-hidden rounded-[16px] border border-line bg-page"
       >
         {inView ? (
@@ -153,7 +223,7 @@ export function KosLocationMap({
             longitude={displayLongitude}
             hasSelectedPoint={hasSelectedPoint}
             zoom={resolvedZoom}
-            height={resolvedHeight}
+            baseLayer={baseLayer}
             title={title}
             onChange={onChange}
           />
@@ -162,6 +232,69 @@ export function KosLocationMap({
             <i className="bi bi-map text-brand-700" aria-hidden="true" />
             <span>Menyiapkan peta lokasi...</span>
           </div>
+        )}
+
+        {/* Pilihan tampilan Peta / Satelit di pojok kanan atas peta */}
+        <div
+          role="group"
+          aria-label="Tampilan peta"
+          className="absolute right-3 top-3 z-[600] flex rounded-full border border-line bg-surface/95 p-0.5 shadow-md backdrop-blur-sm"
+        >
+          <button
+            type="button"
+            aria-pressed={baseLayer === "peta"}
+            onClick={() => handleBaseLayerChange("peta")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+              baseLayer === "peta"
+                ? "bg-brand-600 text-white"
+                : "text-ink hover:text-brand-700"
+            }`}
+          >
+            <i className="bi bi-map" aria-hidden="true" />
+            <span>Peta</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={baseLayer === "satelit"}
+            onClick={() => handleBaseLayerChange("satelit")}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+              baseLayer === "satelit"
+                ? "bg-brand-600 text-white"
+                : "text-ink hover:text-brand-700"
+            }`}
+          >
+            <i className="bi bi-globe2" aria-hidden="true" />
+            <span>Satelit</span>
+          </button>
+        </div>
+
+        {/* Gunakan Lokasi Saya di pojok kanan bawah peta, hanya di form */}
+        {mode === "edit" && (
+          <button
+            type="button"
+            disabled={geoLoading}
+            onClick={handleUseMyLocation}
+            aria-label="Gunakan lokasi saya"
+            title="Gunakan lokasi saya"
+            className="absolute bottom-8 right-3 z-[600] inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/95 px-3 py-2 text-xs font-semibold text-ink shadow-md backdrop-blur-sm transition-colors duration-150 hover:border-brand-500 hover:text-brand-700 disabled:opacity-60 cursor-pointer"
+          >
+            <i
+              className={`bi ${
+                geoLoading ? "bi-arrow-repeat animate-spin" : "bi-crosshair"
+              } text-brand-700`}
+              aria-hidden="true"
+            />
+            <span>{geoLoading ? "Mengambil lokasi..." : "Lokasi Saya"}</span>
+          </button>
+        )}
+
+        {mode === "edit" && geoError && (
+          <p
+            role="alert"
+            className="absolute bottom-8 left-3 z-[600] max-w-[68%] rounded-[12px] border border-danger/30 bg-surface/95 px-3 py-2 text-xs font-medium text-danger shadow-md backdrop-blur-sm"
+          >
+            {geoError}
+          </p>
         )}
       </div>
     </div>

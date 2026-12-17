@@ -439,7 +439,7 @@ export default async function DetailKosPage({
           latitude={kos.latitude}
           longitude={kos.longitude}
           height={320}
-          zoom={15}
+          zoom={17}
           title={kos.title}
         />
       </section>
