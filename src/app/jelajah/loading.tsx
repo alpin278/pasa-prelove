@@ -3,7 +3,7 @@ export default function JelajahLoading() {
     <div className="max-w-6xl mx-auto px-4 py-8 animate-pulse">
       <div className="flex flex-col md:flex-row gap-6 items-start">
         {/* Sidebar Filter Skeleton */}
-        <aside className="w-full md:w-72 shrink-0 bg-surface border border-line rounded-[20px] p-5 space-y-4">
+        <aside className="w-full md:w-72 shrink-0 md:sticky md:top-20 md:self-start md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto bg-surface border border-line rounded-[20px] p-5 space-y-4">
           <div className="h-6 w-36 rounded bg-line" />
           {Array.from({ length: 6 }).map((_, idx) => (
             <div key={idx} className="space-y-1.5">

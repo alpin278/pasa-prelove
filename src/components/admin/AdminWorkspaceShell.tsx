@@ -331,7 +331,7 @@ export function AdminWorkspaceShell({
       {/* Navigasi Tab Admin */}
       <nav
         aria-label="Navigasi tab panel admin"
-        className="bg-surface border border-line rounded-[18px] p-1.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5"
+        className="bg-surface border border-line rounded-[18px] p-1.5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 lg:sticky lg:top-20 lg:z-20 lg:shadow-sm"
       >
         {TABS.map((tabItem) => {
           const isActive = activeTabVisual === tabItem.key;

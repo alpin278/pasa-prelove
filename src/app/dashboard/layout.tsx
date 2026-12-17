@@ -16,7 +16,8 @@ export default async function DashboardLayout({
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="flex flex-col md:flex-row gap-6">
-        <aside className="w-full md:w-60 shrink-0">
+        {/* Sidebar akun menempel saat halaman digulir (desktop), mobile tetap di atas isi */}
+        <aside className="w-full md:w-60 shrink-0 md:sticky md:top-20 md:self-start md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto">
           <div className="bg-surface border border-line rounded-[20px] p-4 space-y-2">
             <div className="pb-3 mb-2 border-b border-line flex items-center gap-3">
               <AvatarInisial

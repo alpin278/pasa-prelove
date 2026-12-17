@@ -604,7 +604,7 @@ export function ExploreFilterForm({
       </div>
 
       {/* Desktop (>= 768px): Sidebar Saringan Kiri */}
-      <aside className="hidden md:block w-72 shrink-0 bg-surface border border-line rounded-[20px] p-5 space-y-4">
+      <aside className="hidden md:block w-72 shrink-0 self-start sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-surface border border-line rounded-[20px] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-ink flex items-center gap-2">
             <i className="bi bi-sliders text-brand-700" aria-hidden="true" />
