@@ -21,6 +21,7 @@ export interface KosListing {
   kos_type: KosType;
   address: string;
   kecamatan: string;
+  kelurahan: string | null;
   nearest_campus: string;
   latitude: number | null;
   longitude: number | null;

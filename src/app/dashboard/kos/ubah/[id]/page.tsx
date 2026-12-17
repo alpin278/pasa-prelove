@@ -67,6 +67,7 @@ export default async function UbahKosPage({
               kos_type: kos.kos_type as KosType,
               address: kos.address,
               kecamatan: kos.kecamatan,
+              kelurahan: kos.kelurahan ?? null,
               nearest_campus: kos.nearest_campus ?? "lainnya",
               latitude:
                 kos.latitude !== null && kos.latitude !== undefined

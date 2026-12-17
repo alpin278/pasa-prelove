@@ -12,6 +12,7 @@ export const revalidate = 60;
 interface KosSearchParams {
   tipe?: string;
   kecamatan?: string;
+  kelurahan?: string;
   kampus?: string;
   maxHarga?: string;
   fasilitas?: string;
@@ -60,6 +61,7 @@ export default async function KosListPage({
   const sp = await searchParams;
   const tipe = (sp.tipe ?? "").trim();
   const kecamatan = (sp.kecamatan ?? "").trim();
+  const kelurahan = (sp.kelurahan ?? "").trim();
   const kampus = (sp.kampus ?? "").trim();
   const maxHarga = (sp.maxHarga ?? "").trim();
   const urutan = (sp.urutan ?? "terbaru").trim();
@@ -74,6 +76,7 @@ export default async function KosListPage({
     getPublicKosListings({
       tipe,
       kecamatan,
+      kelurahan,
       kampus,
       maxHarga,
       fasilitas,
@@ -85,6 +88,7 @@ export default async function KosListPage({
   const hasOtherFilter = Boolean(
     tipe ||
       kecamatan ||
+      kelurahan ||
       kampus ||
       maxHarga ||
       fasilitas.length > 0 ||
@@ -108,6 +112,7 @@ export default async function KosListPage({
                 {kosList.length}
               </strong>{" "}
               kos di Kota Padang
+              {kelurahan ? ` • ${kelurahan}` : ""}
               {kecamatan ? ` • ${kecamatan}` : ""}
               {kampus ? ` • Dekat ${kampus}` : ""}
             </p>
@@ -127,6 +132,7 @@ export default async function KosListPage({
           initialFilters={{
             tipe,
             kecamatan,
+            kelurahan,
             kampus,
             maxHarga,
             fasilitas,

@@ -30,6 +30,153 @@ export const KECAMATAN_PADANG = [
   { nama: "Pauh", slug: "pauh", urutan: 11 },
 ] as const;
 
+/**
+ * Kelurahan resmi Kota Padang per kecamatan, 104 kelurahan di 11 kecamatan.
+ * Sumber, daftar kecamatan dan kelurahan di Kota Padang, Wikipedia bahasa
+ * Indonesia, merujuk Permendagri 137 Tahun 2017 dan perubahannya 72 Tahun 2019.
+ * Dua nama kawasan populer ditambahkan karena begitulah orang Padang menyebut
+ * daerahnya, Tunggul Hitam di Koto Tangah, bagian dari Dadok Tunggul Hitam,
+ * dan Siteba di Nanggalo, kawasan di Kelurahan Surau Gadang.
+ */
+export const KELURAHAN_PADANG: Record<string, readonly string[]> = {
+  "Bungus Teluk Kabung": [
+    "Bungus Barat",
+    "Bungus Selatan",
+    "Bungus Timur",
+    "Teluk Kabung Selatan",
+    "Teluk Kabung Tengah",
+    "Teluk Kabung Utara",
+  ],
+  "Koto Tangah": [
+    "Air Pacah",
+    "Balai Gadang",
+    "Batang Kabung Ganting",
+    "Batipuh Panjang",
+    "Bungo Pasang",
+    "Dadok Tunggul Hitam",
+    "Koto Panjang Ikua Koto",
+    "Koto Pulai",
+    "Lubuk Buaya",
+    "Lubuk Minturun",
+    "Padang Sarai",
+    "Parupuk Tabing",
+    "Pasir Nan Tigo",
+    "Tunggul Hitam",
+  ],
+  Kuranji: [
+    "Ampang",
+    "Anduring",
+    "Gunung Sarik",
+    "Kalumbuk",
+    "Korong Gadang",
+    "Kuranji",
+    "Lubuk Lintah",
+    "Pasar Ambacang",
+    "Sungai Sapih",
+  ],
+  "Lubuk Begalung": [
+    "Banuaran Nan XX",
+    "Batung Taba Nan XX",
+    "Cengkeh Nan XX",
+    "Gates Nan XX",
+    "Gurun Laweh Nan XX",
+    "Kampung Baru Nan XX",
+    "Kampung Jua Nan XX",
+    "Koto Baru Nan XX",
+    "Lubuk Begalung Nan XX",
+    "Pagambiran Ampalu Nan XX",
+    "Pampangan Nan XX",
+    "Parak Laweh Pulau Air Nan XX",
+    "Tanjung Saba Pitameh Nan XX",
+    "Tanah Sirah Piai Nan XX",
+    "Tanjung Aur Nan XX",
+  ],
+  "Lubuk Kilangan": [
+    "Bandar Buat",
+    "Batu Gadang",
+    "Beringin",
+    "Indarung",
+    "Koto Lalang",
+    "Padang Besi",
+    "Tarantang",
+  ],
+  Nanggalo: [
+    "Gurun Laweh",
+    "Kampung Lapai",
+    "Kampung Olo",
+    "Kurao Pagang",
+    "Siteba",
+    "Surau Gadang",
+    "Tabing Banda Gadang",
+  ],
+  "Padang Barat": [
+    "Belakang Tangsi",
+    "Berok Nipah",
+    "Flamboyan Baru",
+    "Kampung Jao",
+    "Kampung Pondok",
+    "Olo",
+    "Padang Pasir",
+    "Purus",
+    "Rimbo Kaluang",
+    "Ujung Gurun",
+  ],
+  "Padang Selatan": [
+    "Air Manis",
+    "Alang Laweh",
+    "Batang Arau",
+    "Belakang Pondok",
+    "Bukit Gado-Gado",
+    "Mato Aie",
+    "Pasa Gadang",
+    "Ranah Parak Rumbio",
+    "Rawang",
+    "Seberang Padang",
+    "Seberang Palinggam",
+    "Teluk Bayur",
+  ],
+  "Padang Timur": [
+    "Andalas",
+    "Ganting Parak Gadang",
+    "Jati",
+    "Jati Baru",
+    "Kubu Dalam Parak Karakah",
+    "Kubu Marapalam",
+    "Parak Gadang Timur",
+    "Sawahan",
+    "Sawahan Timur",
+    "Simpang Haru",
+  ],
+  "Padang Utara": [
+    "Air Tawar Barat",
+    "Air Tawar Timur",
+    "Alai Parak Kopi",
+    "Gunung Pangilun",
+    "Lolong Belanti",
+    "Ulak Karang Selatan",
+    "Ulak Karang Utara",
+  ],
+  Pauh: [
+    "Binuang Kampuang Dalam",
+    "Cupak Tangah",
+    "Kapalo Koto",
+    "Koto Luar",
+    "Lambung Bukit",
+    "Limau Manis",
+    "Limau Manis Selatan",
+    "Piai Tangah",
+    "Pisang",
+  ],
+};
+
+export function getKelurahanByKecamatan(kecamatan: string): readonly string[] {
+  return KELURAHAN_PADANG[kecamatan] ?? [];
+}
+
+export function isValidKelurahan(kecamatan: string, kelurahan: string): boolean {
+  return getKelurahanByKecamatan(kecamatan).includes(kelurahan);
+}
+
 export const DEFAULT_CATEGORIES = [
   { nama: "Elektronik", slug: "elektronik", ikon: "bi-laptop", urutan: 1 },
   { nama: "Fashion", slug: "fashion", ikon: "bi-bag", urutan: 2 },

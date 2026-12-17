@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { resolveAdminActor, writeAdminLog } from "@/lib/adminLogs";
 import {
   KECAMATAN_PADANG,
+  isValidKelurahan,
   isValidWhatsapp,
   normalizeWhatsapp,
 } from "@/lib/constants";
@@ -29,6 +30,7 @@ export interface KosMutationInput {
   kos_type: KosType;
   address: string;
   kecamatan: string;
+  kelurahan?: string | null;
   nearest_campus: string;
   latitude: number | null;
   longitude: number | null;
@@ -73,6 +75,7 @@ function validateKosInput(input: KosMutationInput): {
   resolvedLng: number | null;
   cleanMapsUrl: string | null;
   cleanCampus: string;
+  cleanKelurahan: string | null;
 } {
   const normalizedWhatsapp = normalizeWhatsapp(input.whatsapp ?? "");
   const cleanFacilities = Array.from(
@@ -103,6 +106,12 @@ function validateKosInput(input: KosMutationInput): {
     ? input.nearest_campus
     : "lainnya";
 
+  const rawKelurahan = (input.kelurahan ?? "").trim();
+  const cleanKelurahan =
+    rawKelurahan && isValidKelurahan(input.kecamatan, rawKelurahan)
+      ? rawKelurahan
+      : null;
+
   if (!input.title || input.title.trim().length < 3) {
     return {
       error: "Judul kos wajib diisi (minimal 3 karakter).",
@@ -112,6 +121,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -124,6 +134,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -136,6 +147,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -148,6 +160,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -160,6 +173,20 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
+    };
+  }
+
+  if (rawKelurahan && !cleanKelurahan) {
+    return {
+      error: "Kelurahan tidak termasuk kecamatan yang dipilih.",
+      normalizedWhatsapp,
+      cleanFacilities,
+      resolvedLat,
+      resolvedLng,
+      cleanMapsUrl,
+      cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -173,6 +200,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -185,6 +213,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -197,6 +226,7 @@ function validateKosInput(input: KosMutationInput): {
       resolvedLng,
       cleanMapsUrl,
       cleanCampus,
+      cleanKelurahan,
     };
   }
 
@@ -208,6 +238,7 @@ function validateKosInput(input: KosMutationInput): {
     resolvedLng,
     cleanMapsUrl,
     cleanCampus,
+    cleanKelurahan,
   };
 }
 
@@ -272,6 +303,14 @@ function syncStatusFromAvailability(
  * Mendeteksi galat kolom ketersediaan yang belum ada (migrasi 012 belum diterapkan),
  * supaya simpan kos tetap jalan sebelum migrasi masuk.
  */
+function isMissingKelurahanColumn(
+  error: { message?: string; code?: string } | null
+): boolean {
+  if (!error) return false;
+  const msg = error.message ?? "";
+  return msg.includes("kelurahan");
+}
+
 function isMissingAvailabilityColumn(
   error: { message?: string; code?: string } | null
 ): boolean {
@@ -353,6 +392,7 @@ export async function createKosAction(
     kos_type: input.kos_type,
     address: input.address.trim(),
     kecamatan: input.kecamatan,
+    kelurahan: check.cleanKelurahan,
     nearest_campus: check.cleanCampus,
     latitude: check.resolvedLat,
     longitude: check.resolvedLng,
@@ -385,6 +425,33 @@ export async function createKosAction(
       .single();
     created = retry.data;
     createError = retry.error;
+  }
+
+  if (createError && isMissingKelurahanColumn(createError)) {
+    // Kolom kelurahan belum dimigrasi, simpan tanpa kelurahan dulu.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { kelurahan: _kelurahan, ...payloadTanpaKelurahan } = basePayload;
+    const retry = await supabase
+      .from("kos_listings")
+      .insert({
+        ...payloadTanpaKelurahan,
+        rooms_total: availability.roomsTotal,
+        rooms_available: availability.roomsAvailable,
+        availability_updated_at: new Date().toISOString(),
+      })
+      .select("id, slug")
+      .single();
+    created = retry.data;
+    createError = retry.error;
+    if (createError && isMissingAvailabilityColumn(createError)) {
+      const retry2 = await supabase
+        .from("kos_listings")
+        .insert(payloadTanpaKelurahan)
+        .select("id, slug")
+        .single();
+      created = retry2.data;
+      createError = retry2.error;
+    }
   }
 
   if (createError || !created) {
@@ -454,6 +521,7 @@ export async function updateKosAction(
     kos_type: input.kos_type,
     address: input.address.trim(),
     kecamatan: input.kecamatan,
+    kelurahan: check.cleanKelurahan,
     nearest_campus: check.cleanCampus,
     latitude: check.resolvedLat,
     longitude: check.resolvedLng,
@@ -485,6 +553,30 @@ export async function updateKosAction(
       .eq("id", kosId)
       .eq("owner_id", user.id);
     updateError = retry.error;
+  }
+
+  if (updateError && isMissingKelurahanColumn(updateError)) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { kelurahan: _kelurahan, ...updateTanpaKelurahan } = baseUpdate;
+    const retry = await supabase
+      .from("kos_listings")
+      .update({
+        ...updateTanpaKelurahan,
+        rooms_total: availability.roomsTotal,
+        rooms_available: availability.roomsAvailable,
+        availability_updated_at: new Date().toISOString(),
+      })
+      .eq("id", kosId)
+      .eq("owner_id", user.id);
+    updateError = retry.error;
+    if (updateError && isMissingAvailabilityColumn(updateError)) {
+      const retry2 = await supabase
+        .from("kos_listings")
+        .update(updateTanpaKelurahan)
+        .eq("id", kosId)
+        .eq("owner_id", user.id);
+      updateError = retry2.error;
+    }
   }
 
   if (updateError) {

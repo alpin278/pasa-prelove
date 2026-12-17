@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { compressListingImage } from "@/lib/imageCompression";
 import {
   KECAMATAN_PADANG,
+  getKelurahanByKecamatan,
   extractPureDigits,
   isValidWhatsapp,
   normalizeWhatsapp,
@@ -49,6 +50,7 @@ interface KosFormProps {
     kos_type: KosType;
     address: string;
     kecamatan: string;
+    kelurahan?: string | null;
     nearest_campus: string;
     latitude: number | null;
     longitude: number | null;
@@ -94,6 +96,8 @@ export function KosForm({
   const [kecamatan, setKecamatan] = useState(
     initialData?.kecamatan ?? defaultKecamatan ?? "Padang Utara"
   );
+  const [kelurahan, setKelurahan] = useState(initialData?.kelurahan ?? "");
+  const kelurahanOptions = getKelurahanByKecamatan(kecamatan);
   const [nearestCampus, setNearestCampus] = useState(
     initialData?.nearest_campus ?? "UNP"
   );
@@ -309,6 +313,7 @@ export function KosForm({
         kos_type: kosType,
         address: address.trim(),
         kecamatan,
+        kelurahan: kelurahan || null,
         nearest_campus: nearestCampus,
         latitude,
         longitude,
@@ -572,7 +577,7 @@ export function KosForm({
         </div>
       </div>
 
-      {/* Kecamatan & Kampus Terdekat */}
+      {/* Kecamatan, Kelurahan & Kampus Terdekat */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-semibold text-ink mb-1">
@@ -580,7 +585,10 @@ export function KosForm({
           </label>
           <CustomSelect
             value={kecamatan}
-            onChange={setKecamatan}
+            onChange={(val) => {
+              setKecamatan(val);
+              setKelurahan("");
+            }}
             triggerBg="surface"
             size="md"
             defaultIcon="bi-geo-alt"
@@ -590,6 +598,31 @@ export function KosForm({
               icon: "bi-geo-alt",
             }))}
           />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-ink mb-1">
+            Kelurahan
+          </label>
+          <CustomSelect
+            value={kelurahan}
+            onChange={setKelurahan}
+            triggerBg="surface"
+            size="md"
+            defaultIcon="bi-pin-map"
+            placeholder="Pilih kelurahan..."
+            options={[
+              { value: "", label: "Belum dipilih", icon: "bi-pin-map" },
+              ...kelurahanOptions.map((nama) => ({
+                value: nama,
+                label: nama,
+                icon: "bi-pin-map",
+              })),
+            ]}
+          />
+          <p className="text-[11px] text-muted mt-1">
+            Kawasan kos, contoh Dadok Tunggul Hitam, Siteba, Lubuk Buaya.
+          </p>
         </div>
 
         <div>

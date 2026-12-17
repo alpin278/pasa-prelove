@@ -8,6 +8,7 @@ export const KOS_CACHE_TAG = "kos_listings";
 export interface KosPublicFilters {
   tipe?: string;
   kecamatan?: string;
+  kelurahan?: string;
   kampus?: string;
   maxHarga?: string;
   fasilitas?: string[];
@@ -84,6 +85,7 @@ function normalizeKosRow(raw: Record<string, unknown>): KosListing {
     kos_type: raw.kos_type as KosType,
     address: String(raw.address),
     kecamatan: String(raw.kecamatan),
+    kelurahan: (raw.kelurahan as string | null) ?? null,
     nearest_campus: String(raw.nearest_campus ?? "lainnya"),
     latitude:
       raw.latitude !== null && raw.latitude !== undefined
@@ -186,9 +188,16 @@ export async function getPublicKosListings(
     return [];
   }
 
-  const normalized = data.map((row) =>
+  const allNormalized = data.map((row) =>
     normalizeKosRow(row as Record<string, unknown>)
   );
+
+  // Saring kelurahan di memori supaya halaman tetap jalan sebelum kolom
+  // kelurahan dimigrasi, kos lama tanpa kelurahan tidak ikut tersaring masuk.
+  const kelurahanFilter = filters.kelurahan?.trim();
+  const normalized = kelurahanFilter
+    ? allNormalized.filter((item) => item.kelurahan === kelurahanFilter)
+    : allNormalized;
 
   // Kos berstatus penuh selalu tampil terakhir sambil mempertahankan urutan di masing-masing grup
   const available = normalized.filter((item) => item.status === "tersedia");

@@ -11,12 +11,14 @@ import {
   KOS_TYPE_OPTIONS,
 } from "@/lib/kos";
 import type { KecamatanItem } from "@/lib/types";
+import { getKelurahanByKecamatan } from "@/lib/constants";
 
 interface KosFilterBarProps {
   kecamatanList: KecamatanItem[];
   initialFilters: {
     tipe: string;
     kecamatan: string;
+    kelurahan: string;
     kampus: string;
     maxHarga: string;
     fasilitas: string[];
@@ -34,6 +36,8 @@ export function KosFilterBar({
 
   const [tipe, setTipe] = useState(initialFilters.tipe);
   const [kecamatan, setKecamatan] = useState(initialFilters.kecamatan);
+  const [kelurahan, setKelurahan] = useState(initialFilters.kelurahan);
+  const kelurahanOptions = getKelurahanByKecamatan(kecamatan);
   const [kampus, setKampus] = useState(initialFilters.kampus);
   const [maxHarga, setMaxHarga] = useState(initialFilters.maxHarga);
   const [urutan, setUrutan] = useState(initialFilters.urutan || "terbaru");
@@ -48,6 +52,7 @@ export function KosFilterBar({
   function pushFilters(next: {
     tipe: string;
     kecamatan: string;
+    kelurahan: string;
     kampus: string;
     maxHarga: string;
     fasilitas: string[];
@@ -57,6 +62,7 @@ export function KosFilterBar({
     const params = new URLSearchParams();
     if (next.tipe) params.set("tipe", next.tipe);
     if (next.kecamatan) params.set("kecamatan", next.kecamatan);
+    if (next.kelurahan) params.set("kelurahan", next.kelurahan);
     if (next.kampus) params.set("kampus", next.kampus);
     if (next.maxHarga) params.set("maxHarga", next.maxHarga);
     if (next.fasilitas.length > 0) {
@@ -76,12 +82,13 @@ export function KosFilterBar({
   }
 
   function handleSelectChange(
-    key: "tipe" | "kecamatan" | "kampus" | "maxHarga" | "urutan",
+    key: "tipe" | "kecamatan" | "kelurahan" | "kampus" | "maxHarga" | "urutan",
     val: string
   ) {
     const next = {
       tipe,
       kecamatan,
+      kelurahan,
       kampus,
       maxHarga,
       fasilitas,
@@ -90,7 +97,12 @@ export function KosFilterBar({
       [key]: val,
     };
     if (key === "tipe") setTipe(val);
-    if (key === "kecamatan") setKecamatan(val);
+    if (key === "kecamatan") {
+      setKecamatan(val);
+      setKelurahan("");
+      next.kelurahan = "";
+    }
+    if (key === "kelurahan") setKelurahan(val);
     if (key === "kampus") setKampus(val);
     if (key === "maxHarga") setMaxHarga(val);
     if (key === "urutan") setUrutan(val);
@@ -105,6 +117,7 @@ export function KosFilterBar({
     pushFilters({
       tipe,
       kecamatan,
+      kelurahan,
       kampus,
       maxHarga,
       fasilitas: nextFac,
@@ -118,6 +131,7 @@ export function KosFilterBar({
     pushFilters({
       tipe,
       kecamatan,
+      kelurahan,
       kampus,
       maxHarga,
       fasilitas,
@@ -129,6 +143,7 @@ export function KosFilterBar({
   function resetAll() {
     setTipe("");
     setKecamatan("");
+    setKelurahan("");
     setKampus("");
     setMaxHarga("");
     setUrutan("terbaru");
@@ -142,6 +157,7 @@ export function KosFilterBar({
   const hasActiveFilter = Boolean(
     tipe ||
       kecamatan ||
+      kelurahan ||
       kampus ||
       maxHarga ||
       fasilitas.length > 0 ||
@@ -160,7 +176,7 @@ export function KosFilterBar({
         isPending ? "opacity-75" : "opacity-100"
       }`}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <div>
           <label className="block text-xs font-semibold text-muted mb-1">
             Tipe Kos
@@ -196,6 +212,28 @@ export function KosFilterBar({
                 value: k.nama,
                 label: k.nama,
                 icon: "bi-geo-alt",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Kelurahan
+          </label>
+          <CustomSelect
+            value={kelurahan}
+            onChange={(val) => handleSelectChange("kelurahan", val)}
+            placeholder={
+              kecamatan ? "Semua Kelurahan" : "Pilih kecamatan dulu"
+            }
+            defaultIcon="bi-pin-map"
+            options={[
+              { value: "", label: "Semua Kelurahan", icon: "bi-pin-map" },
+              ...kelurahanOptions.map((nama) => ({
+                value: nama,
+                label: nama,
+                icon: "bi-pin-map",
               })),
             ]}
           />

@@ -204,7 +204,7 @@ export default async function DetailKosPage({
                   aria-hidden="true"
                 />
                 <span className="text-ink">
-                  {kos.address}, {kos.kecamatan}, Kota Padang
+                  {kos.address},{kos.kelurahan ? ` ${kos.kelurahan},` : ""} {kos.kecamatan}, Kota Padang
                 </span>
               </p>
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -420,7 +420,7 @@ export default async function DetailKosPage({
               Lokasi Kos
             </h2>
             <p className="text-xs text-muted">
-              {kos.address}, {kos.kecamatan}, Kota Padang
+              {kos.address},{kos.kelurahan ? ` ${kos.kelurahan},` : ""} {kos.kecamatan}, Kota Padang
             </p>
           </div>
           <a

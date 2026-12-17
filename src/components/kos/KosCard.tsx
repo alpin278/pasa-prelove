@@ -86,7 +86,9 @@ export function KosCard({ kos }: { kos: KosListingWithOwner }) {
             <div className="space-y-0.5 text-[12px] text-muted">
               <p className="flex items-center gap-1 min-w-0">
                 <i className="bi bi-geo-alt shrink-0" aria-hidden="true" />
-                <span className="truncate">{kos.kecamatan}</span>
+                <span className="truncate">
+                  {kos.kelurahan ? `${kos.kelurahan}, ${kos.kecamatan}` : kos.kecamatan}
+                </span>
               </p>
               <p className="flex items-center gap-1 min-w-0">
                 <i className="bi bi-mortarboard shrink-0" aria-hidden="true" />
