@@ -199,12 +199,13 @@ export function KosFilterBar({
         isPending ? "opacity-75" : "opacity-100"
       }`}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <div>
           <label className="block text-xs font-semibold text-muted mb-1">
             Tipe Kos
           </label>
           <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
             value={tipe}
             onChange={(val) => handleSelectChange("tipe", val)}
             placeholder="Semua Tipe"
@@ -222,71 +223,10 @@ export function KosFilterBar({
 
         <div>
           <label className="block text-xs font-semibold text-muted mb-1">
-            Kecamatan
-          </label>
-          <CustomSelect
-            value={kecamatan}
-            onChange={(val) => handleSelectChange("kecamatan", val)}
-            placeholder="Semua Kecamatan"
-            defaultIcon="bi-geo-alt"
-            options={[
-              { value: "", label: "Semua Kecamatan", icon: "bi-geo-alt" },
-              ...kecamatanList.map((k) => ({
-                value: k.nama,
-                label: k.nama,
-                icon: "bi-geo-alt",
-              })),
-            ]}
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-muted mb-1">
-            Kelurahan
-          </label>
-          <CustomSelect
-            value={kelurahan}
-            onChange={(val) => handleSelectChange("kelurahan", val)}
-            placeholder={
-              kecamatan ? "Semua Kelurahan" : "Pilih kecamatan dulu"
-            }
-            defaultIcon="bi-pin-map"
-            options={[
-              { value: "", label: "Semua Kelurahan", icon: "bi-pin-map" },
-              ...kelurahanOptions.map((nama) => ({
-                value: nama,
-                label: nama,
-                icon: "bi-pin-map",
-              })),
-            ]}
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-muted mb-1">
-            Kampus Terdekat
-          </label>
-          <CustomSelect
-            value={kampus}
-            onChange={(val) => handleSelectChange("kampus", val)}
-            placeholder="Semua Kampus"
-            defaultIcon="bi-mortarboard"
-            options={[
-              { value: "", label: "Semua Kampus", icon: "bi-mortarboard" },
-              ...KOS_CAMPUSES.map((c) => ({
-                value: c.value,
-                label: c.label,
-                icon: "bi-mortarboard",
-              })),
-            ]}
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-muted mb-1">
             Harga Maksimum
           </label>
           <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
             value={maxHarga}
             onChange={(val) => handleSelectChange("maxHarga", val)}
             placeholder="Semua Harga"
@@ -301,9 +241,75 @@ export function KosFilterBar({
 
         <div>
           <label className="block text-xs font-semibold text-muted mb-1">
+            Kecamatan
+          </label>
+          <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
+            value={kecamatan}
+            onChange={(val) => handleSelectChange("kecamatan", val)}
+            placeholder="Semua"
+            defaultIcon="bi-geo-alt"
+            options={[
+              { value: "", label: "Semua", icon: "bi-geo-alt" },
+              ...kecamatanList.map((k) => ({
+                value: k.nama,
+                label: k.nama,
+                icon: "bi-geo-alt",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Kelurahan
+          </label>
+          <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
+            value={kelurahan}
+            onChange={(val) => handleSelectChange("kelurahan", val)}
+            placeholder={
+              kecamatan ? "Semua" : "Pilih kecamatan"
+            }
+            defaultIcon="bi-pin-map"
+            options={[
+              { value: "", label: "Semua", icon: "bi-pin-map" },
+              ...kelurahanOptions.map((nama) => ({
+                value: nama,
+                label: nama,
+                icon: "bi-pin-map",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
+            Kampus Terdekat
+          </label>
+          <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
+            value={kampus}
+            onChange={(val) => handleSelectChange("kampus", val)}
+            placeholder="Semua"
+            defaultIcon="bi-mortarboard"
+            options={[
+              { value: "", label: "Semua", icon: "bi-mortarboard" },
+              ...KOS_CAMPUSES.map((c) => ({
+                value: c.value,
+                label: c.label,
+                icon: "bi-mortarboard",
+              })),
+            ]}
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-muted mb-1">
             Urutkan
           </label>
           <CustomSelect
+            className="[&_button]:px-2 [&_button]:text-[13px] sm:[&_button]:px-3 sm:[&_button]:text-sm"
             value={urutan}
             onChange={(val) => handleSelectChange("urutan", val)}
             defaultIcon="bi-arrow-down-up"
