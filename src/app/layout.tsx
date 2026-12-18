@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
@@ -6,6 +6,7 @@ import { AuthMinimalHeader } from "@/components/auth/AuthMinimalHeader";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { GlobalModals } from "@/components/GlobalModals";
+import { PwaInstall } from "@/components/PwaInstall";
 import { getDonationLeaderboard } from "@/lib/queries";
 import { SITE_URL } from "@/lib/constants";
 
@@ -60,6 +61,22 @@ export const metadata: Metadata = {
     description: DEFAULT_DESCRIPTION,
     images: ["/twitter-image"],
   },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Pasa",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#3aa3ae" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1b1e" },
+  ],
 };
 
 export default async function RootLayout({
@@ -81,6 +98,7 @@ export default async function RootLayout({
         <Footer />
         <MobileBottomNav />
         <GlobalModals leaderboard={leaderboard} />
+        <PwaInstall />
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { isAuthRoute } from "@/lib/routes";
 import { triggerOpenWelcomeModal } from "@/components/WelcomeModal";
 import { triggerOpenFeedbackModal } from "@/components/FeedbackModal";
+import { triggerOpenInstallGuide } from "@/components/PwaInstall";
 
 export function Footer() {
   const pathname = usePathname();
@@ -56,6 +57,16 @@ export function Footer() {
             </Link>
             <span aria-hidden="true" className="text-line">
               •
+            </span>
+            <button
+              type="button"
+              onClick={triggerOpenInstallGuide}
+              className="text-brand-700 hover:underline cursor-pointer"
+            >
+              Pasang Aplikasi
+            </button>
+            <span aria-hidden="true" className="text-line">
+              &middot;
             </span>
             <button
               type="button"
