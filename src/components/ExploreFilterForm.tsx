@@ -10,6 +10,7 @@ import {
 import type { Category, KecamatanItem } from "@/lib/types";
 import { CurrencyInput } from "@/components/CurrencyInput";
 import { recordHabitSignal } from "@/lib/habitTracker";
+import { usePreserveScrollOnChange } from "@/components/usePreserveScroll";
 
 export interface ExploreFilterValues {
   q?: string;
@@ -110,6 +111,9 @@ export function ExploreFilterForm({
 }: ExploreFilterFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const captureScroll = usePreserveScrollOnChange(
+    JSON.stringify(initialFilters)
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -310,6 +314,7 @@ export function ExploreFilterForm({
     const url = buildFilterUrl(vals);
     if (lastNavigatedUrlRef.current === url) return;
     lastNavigatedUrlRef.current = url;
+    captureScroll();
     startTransition(() => {
       router.push(url, { scroll: false });
     });
@@ -352,6 +357,7 @@ export function ExploreFilterForm({
     setQ("");
     handleResetDraft();
     setSheetOpen(false);
+    captureScroll();
     startTransition(() => {
       router.push("/jelajah", { scroll: false });
     });

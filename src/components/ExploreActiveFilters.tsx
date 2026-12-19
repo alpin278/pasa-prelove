@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { formatRupiah, getMobileCategoryLabel } from "@/lib/constants";
 import type { Category } from "@/lib/types";
 import type { ExploreFilterValues } from "@/components/ExploreFilterForm";
+import { usePreserveScrollOnChange } from "@/components/usePreserveScroll";
 
 interface ExploreActiveFiltersProps {
   categories: Category[];
@@ -32,6 +33,7 @@ export function ExploreActiveFilters({
 }: ExploreActiveFiltersProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const captureScroll = usePreserveScrollOnChange(JSON.stringify(filters));
 
   const chips: ActiveChip[] = [];
 
@@ -137,12 +139,14 @@ export function ExploreActiveFilters({
     }
 
     const qs = params.toString();
+    captureScroll();
     startTransition(() => {
       router.push(qs ? `/jelajah?${qs}` : "/jelajah", { scroll: false });
     });
   }
 
   function handleClearAll() {
+    captureScroll();
     startTransition(() => {
       router.push("/jelajah", { scroll: false });
     });

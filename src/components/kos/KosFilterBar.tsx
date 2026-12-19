@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { usePreserveScrollOnChange } from "@/components/usePreserveScroll";
 import { CustomSelect } from "@/components/ui/CustomSelect";
 import {
   KOS_CAMPUSES,
@@ -33,6 +34,9 @@ export function KosFilterBar({
 }: KosFilterBarProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const captureScroll = usePreserveScrollOnChange(
+    JSON.stringify(initialFilters)
+  );
 
   const [tipe, setTipe] = useState(initialFilters.tipe);
   const [kecamatan, setKecamatan] = useState(initialFilters.kecamatan);
@@ -99,6 +103,7 @@ export function KosFilterBar({
     }
 
     const qs = params.toString();
+    captureScroll();
     startTransition(() => {
       router.push(qs ? `/kos?${qs}` : "/kos", { scroll: false });
     });
@@ -172,6 +177,7 @@ export function KosFilterBar({
     setUrutan("terbaru");
     setFasilitas([]);
     setOnlyAvailable(true);
+    captureScroll();
     startTransition(() => {
       router.push("/kos", { scroll: false });
     });
