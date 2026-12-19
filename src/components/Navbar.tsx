@@ -100,7 +100,7 @@ export function Navbar() {
           {!isAdmin && (
             <Link
               href="/keranjang"
-              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[12px] border border-line text-ink shrink-0"
+              className="relative inline-flex items-center justify-center w-10 h-10 sm:w-9 sm:h-9 rounded-[10px] sm:rounded-[12px] border border-line text-ink shrink-0"
               aria-label="Keranjang minat"
             >
               <i className="bi bi-cart3 text-xs sm:text-sm" aria-hidden="true" />

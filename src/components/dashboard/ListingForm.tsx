@@ -343,7 +343,7 @@ export function ListingForm({
           value={judul}
           onChange={(e) => setJudul(e.target.value)}
           placeholder="Contoh: iPhone 11 128GB Mulus Fullset"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -506,7 +506,7 @@ export function ListingForm({
           value={deskripsi}
           onChange={(e) => setDeskripsi(e.target.value)}
           placeholder="Jelaskan kondisi barang, kelengkapan, minus (jika ada), dan area COD yang disarankan di Kota Padang."
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 

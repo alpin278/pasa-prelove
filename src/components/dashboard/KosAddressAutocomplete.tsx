@@ -401,7 +401,7 @@ export function KosAddressAutocomplete({
             }}
             onKeyDown={handleSearchKeyDown}
             placeholder="Contoh: Jl. Prof. Dr. Hamka Air Tawar, Kos Putri UNP, Pasar Baru Pauh..."
-            className="w-full pl-10 pr-10 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full pl-10 pr-10 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
 
           {(searching || selectingId) && (
@@ -539,7 +539,7 @@ export function KosAddressAutocomplete({
           value={address}
           onChange={(e) => onAddressChange(e.target.value)}
           placeholder="Contoh: Jl. Prof. Dr. Hamka Gang Melati No. 12, Air Tawar Barat (dekat pagar biru)"
-          className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <p className="text-[11px] text-muted mt-1">
           Anda dapat menambahkan nomor rumah, gang, atau patokan di sini tanpa
@@ -660,7 +660,7 @@ export function KosAddressAutocomplete({
                   }
                 }}
                 placeholder="https://www.google.com/maps/@-0.8975,100.3504,17z"
-                className="flex-1 px-3.5 py-2 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="flex-1 px-3.5 py-2 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
               <button
                 type="button"

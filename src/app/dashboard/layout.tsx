@@ -78,7 +78,7 @@ export default async function DashboardLayout({
               {canAccessAdmin && (
                 <Link
                   href="/admin"
-                  className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left text-brand-700 font-semibold"
+                  className="col-span-4 md:col-span-1 flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-2 px-1 py-2.5 md:px-3 md:py-2 rounded-[12px] text-ink hover:bg-pastel-teal/60 text-center md:text-left text-brand-700 font-semibold"
                 >
                   <i className="bi bi-shield-check text-lg md:text-base" aria-hidden="true" />
                   <span className="text-[11px] md:text-sm leading-tight">Panel Admin</span>

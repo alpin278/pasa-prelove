@@ -467,7 +467,7 @@ export function KosForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Contoh: Kos Putri Melati Dekat Gerbang UNP"
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -521,7 +521,7 @@ export function KosForm({
             value={whatsapp}
             onChange={(e) => setWhatsapp(e.target.value)}
             placeholder="081234567890"
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="text-[11px] text-muted mt-1">
             Otomatis dinormalisasi ke format 62 saat disimpan.
@@ -546,7 +546,7 @@ export function KosForm({
             value={roomsTotal}
             onChange={(e) => setRoomsTotal(e.target.value)}
             placeholder="Contoh: 12"
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="text-[11px] text-muted mt-1">
             Total kamar yang disewakan. Kosongkan bila belum tahu.
@@ -568,7 +568,7 @@ export function KosForm({
             value={roomsAvailable}
             onChange={(e) => setRoomsAvailable(e.target.value)}
             placeholder="Contoh: 3"
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="text-[11px] text-muted mt-1">
             Kamar yang masih kosong saat ini. Status menjadi Penuh otomatis
@@ -763,7 +763,7 @@ export function KosForm({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Ceritakan ukuran kamar, lingkungan sekitar, akses jalan, jarak ke kampus..."
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -780,7 +780,7 @@ export function KosForm({
             value={rules}
             onChange={(e) => setRules(e.target.value)}
             placeholder="Contoh: Jam malam pukul 22.00 WIB, tamu lawan jenis dilarang masuk kamar, jaga kebersihan..."
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-surface border border-line text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
       </div>

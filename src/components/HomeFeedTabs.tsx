@@ -58,7 +58,7 @@ export function HomeFeedTabs({
               role="tab"
               aria-selected={active}
               onClick={() => handleSelect(item.key)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.98] cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity] duration-150 active:scale-[0.98] cursor-pointer ${
                 active
                   ? "bg-brand-600 text-white border-brand-600 shadow-xs"
                   : "bg-surface text-ink border-line hover:border-brand-500"

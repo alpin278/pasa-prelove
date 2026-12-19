@@ -372,7 +372,7 @@ export function KosFilterBar({
                 type="button"
                 onClick={() => toggleFacility(fac.key)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full text-xs font-semibold border transition-colors duration-150 cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:border-brand-500"

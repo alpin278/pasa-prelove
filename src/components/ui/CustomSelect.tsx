@@ -89,7 +89,7 @@ export function CustomSelect({
         aria-expanded={open}
         aria-label={ariaLabel}
         className={`w-full rounded-[12px] border text-ink flex items-center justify-between gap-2 transition-opacity duration-150 disabled:opacity-60 cursor-pointer ${
-          size === "md" ? "px-3.5 py-2.5 text-sm sm:text-base" : "px-3 py-2 text-sm"
+          size === "md" ? "px-3.5 py-2.5 text-base md:text-sm" : "px-3 py-2 text-sm"
         } ${triggerBg === "surface" ? "bg-surface" : "bg-page"} ${
           open
             ? "border-brand-500 ring-2 ring-brand-500/30"

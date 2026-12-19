@@ -399,7 +399,7 @@ export function ExploreFilterForm({
           <button
             type="button"
             onClick={() => { setKategori(""); applyInstant({ kategori: "" }); }}
-            className={`px-2.5 py-1 rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+            className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kategori === ""
                 ? "bg-brand-600 text-white border-brand-600"
                 : "bg-page text-ink border-line hover:opacity-85"
@@ -414,7 +414,7 @@ export function ExploreFilterForm({
                 key={cat.slug}
                 type="button"
                 onClick={() => { const next = active ? "" : cat.slug; setKategori(next); applyInstant({ kategori: next }); }}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -456,7 +456,7 @@ export function ExploreFilterForm({
                 key={preset.label}
                 type="button"
                 onClick={() => handlePricePreset(preset.min, preset.max)}
-                className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-full border text-[11px] font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -482,7 +482,7 @@ export function ExploreFilterForm({
                 key={opt.label}
                 type="button"
                 onClick={() => { setKondisi(opt.value); applyInstant({ kondisi: opt.value }); }}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -508,7 +508,7 @@ export function ExploreFilterForm({
               setKelurahan("");
               applyInstant({ kecamatan: "", kelurahan: "" });
             }}
-            className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+            className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
               kecamatan === ""
                 ? "bg-brand-600 text-white border-brand-600"
                 : "bg-page text-ink border-line hover:opacity-85"
@@ -528,7 +528,7 @@ export function ExploreFilterForm({
                   setKelurahan("");
                   applyInstant({ kecamatan: next, kelurahan: "" });
                 }}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -551,7 +551,7 @@ export function ExploreFilterForm({
             <button
               type="button"
               onClick={() => { setKelurahan(""); applyInstant({ kelurahan: "" }); }}
-              className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+              className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                 kelurahan === ""
                   ? "bg-brand-600 text-white border-brand-600"
                   : "bg-page text-ink border-line hover:opacity-85"
@@ -566,7 +566,7 @@ export function ExploreFilterForm({
                   key={nama}
                   type="button"
                   onClick={() => { const next = active ? "" : nama; setKelurahan(next); applyInstant({ kelurahan: next }); }}
-                  className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                  className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                     active
                       ? "bg-brand-600 text-white border-brand-600"
                       : "bg-page text-ink border-line hover:opacity-85"
@@ -595,7 +595,7 @@ export function ExploreFilterForm({
                 key={opt.value}
                 type="button"
                 onClick={() => { setUrutan(opt.value); applyInstant({ urutan: opt.value }); }}
-                className={`px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
+                className={`px-2.5 py-2 min-h-[38px] rounded-full border text-xs font-semibold whitespace-nowrap shrink-0 max-w-full transition-[transform,opacity] duration-150 active:scale-[0.97] cursor-pointer ${
                   active
                     ? "bg-brand-600 text-white border-brand-600"
                     : "bg-page text-ink border-line hover:opacity-85"
@@ -763,7 +763,7 @@ export function ExploreFilterForm({
                     type="button"
                     onClick={() => setSheetOpen(false)}
                     aria-label="Tutup saringan"
-                    className="w-8 h-8 rounded-full border border-line bg-page text-muted hover:text-ink inline-flex items-center justify-center transition-opacity duration-150 cursor-pointer"
+                    className="w-10 h-10 rounded-full border border-line bg-page text-muted hover:text-ink inline-flex items-center justify-center transition-opacity duration-150 cursor-pointer"
                   >
                     <i className="bi bi-x-lg text-xs" aria-hidden="true" />
                   </button>

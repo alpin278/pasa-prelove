@@ -118,7 +118,7 @@ export function MobileBottomNav() {
               type="button"
               onClick={() => setProfileMenuOpen(false)}
               aria-label="Tutup menu profil"
-              className="w-8 h-8 rounded-full border border-line text-muted hover:text-ink inline-flex items-center justify-center cursor-pointer"
+              className="w-10 h-10 rounded-full border border-line text-muted hover:text-ink inline-flex items-center justify-center cursor-pointer"
             >
               <i className="bi bi-x-lg text-xs" aria-hidden="true" />
             </button>

@@ -540,7 +540,7 @@ export function RegisterForm() {
           value={nama}
           onChange={(e) => setNama(e.target.value)}
           placeholder="Contoh: Uni Sari / Prelove Padang"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -561,7 +561,7 @@ export function RegisterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nama@contoh.com"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -583,7 +583,7 @@ export function RegisterForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Minimal 6 karakter"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -603,7 +603,7 @@ export function RegisterForm() {
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
           placeholder="6281234567890"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
         <p className="text-xs text-muted mt-1">
           Awali dengan 62 (misal 62812...). Nomor tidak ditampilkan sebagai teks mentah di halaman publik, hanya dipakai untuk tautan wa.me.

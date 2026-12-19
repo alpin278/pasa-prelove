@@ -163,7 +163,7 @@ export function LoginForm({
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="nama@contoh.com"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 
@@ -184,7 +184,7 @@ export function LoginForm({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Masukkan kata sandi"
-          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full px-3.5 py-2.5 rounded-[12px] border border-line bg-surface text-base md:text-sm text-ink disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
       </div>
 

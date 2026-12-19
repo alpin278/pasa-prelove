@@ -57,24 +57,24 @@ export default async function DashboardKosPage() {
 
       {/* Statistik Ringkas */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-[20px] bg-pastel-teal p-4">
-          <p className="text-xs uppercase tracking-wider text-muted font-semibold">
+        <div className="rounded-[20px] bg-pastel-teal p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs uppercase tracking-wider text-muted font-semibold">
             Tersedia
           </p>
           <p className="font-display text-2xl font-extrabold text-ink mt-1 tabular-nums">
             {availableCount}
           </p>
         </div>
-        <div className="rounded-[20px] bg-pastel-blue p-4">
-          <p className="text-xs uppercase tracking-wider text-muted font-semibold">
+        <div className="rounded-[20px] bg-pastel-blue p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs uppercase tracking-wider text-muted font-semibold">
             Penuh
           </p>
           <p className="font-display text-2xl font-extrabold text-ink mt-1 tabular-nums">
             {fullCount}
           </p>
         </div>
-        <div className="rounded-[20px] bg-pastel-orange p-4">
-          <p className="text-xs uppercase tracking-wider text-muted font-semibold">
+        <div className="rounded-[20px] bg-pastel-orange p-3 sm:p-4">
+          <p className="text-[11px] sm:text-xs uppercase tracking-wider text-muted font-semibold">
             Diturunkan
           </p>
           <p className="font-display text-2xl font-extrabold text-ink mt-1 tabular-nums">
