@@ -27,7 +27,7 @@ const plusJakarta = localFont({
 const DEFAULT_TITLE =
   "Pasa Prelove — Jual Beli Barang Bekas Berkualitas Kota Padang";
 const DEFAULT_DESCRIPTION =
-  "Pasa Prelove adalah marketplace barang preloved Kota Padang. Temukan barang bekas berkualitas di 11 kecamatan Padang, cek kondisi langsung, COD aman, dan jual beli mudah via WhatsApp.";
+  "Pasa Prelove adalah marketplace barang preloved Kota Padang. Temukan barang bekas berkualitas di 11 kecamatan Padang, cek kondisi langsung, COD dan cek barang langsung, dan jual beli mudah via WhatsApp.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

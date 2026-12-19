@@ -99,6 +99,7 @@ export function RegisterForm() {
   const [password, setPassword] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [kecamatan, setKecamatan] = useState("");
+  const [setujuSyarat, setSetujuSyarat] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<RegisterError | null>(null);
@@ -298,6 +299,12 @@ export function RegisterForm() {
     }
     if (!KECAMATAN_PADANG.some((k) => k.nama === kecamatan)) {
       setError({ text: "Pilih salah satu dari 11 kecamatan di Kota Padang." });
+      return;
+    }
+    if (!setujuSyarat) {
+      setError({
+        text: "Centang persetujuan Syarat Layanan dan Kebijakan Privasi dulu untuk mendaftar.",
+      });
       return;
     }
 
@@ -635,6 +642,42 @@ export function RegisterForm() {
           }))}
         />
       </div>
+
+      <label
+        htmlFor="setuju-syarat"
+        className="flex items-start gap-2.5 text-sm text-muted leading-relaxed cursor-pointer"
+      >
+        <input
+          id="setuju-syarat"
+          name="setuju-syarat"
+          type="checkbox"
+          required
+          disabled={loading}
+          checked={setujuSyarat}
+          onChange={(e) => setSetujuSyarat(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+        />
+        <span>
+          Saya menyetujui{" "}
+          <Link
+            href="/syarat"
+            target="_blank"
+            className="text-brand-700 font-semibold hover:underline"
+          >
+            Syarat Layanan
+          </Link>{" "}
+          dan{" "}
+          <Link
+            href="/privasi"
+            target="_blank"
+            className="text-brand-700 font-semibold hover:underline"
+          >
+            Kebijakan Privasi
+          </Link>{" "}
+          Pasa Prelove, termasuk nomor WhatsApp saya dipakai untuk tautan
+          chat pembeli.
+        </span>
+      </label>
 
       <button
         type="submit"

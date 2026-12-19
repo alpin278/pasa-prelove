@@ -274,7 +274,7 @@ export default async function BerandaPage() {
                 Temukan barang preloved dan info kos Padang langsung lewat WhatsApp tanpa biaya admin.
               </span>
               <span className="hidden md:inline">
-                Pasa Prelove menghubungkan warga untuk jual beli barang preloved dan info kos Padang di 11 kecamatan. Cek langsung, COD aman, dan chat lewat WhatsApp tanpa biaya admin.
+                Pasa Prelove menghubungkan warga untuk jual beli barang preloved dan info kos Padang di 11 kecamatan. Cek langsung, COD dan cek barang langsung, dan chat lewat WhatsApp tanpa biaya admin.
               </span>
             </p>
           </div>

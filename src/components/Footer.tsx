@@ -40,6 +40,18 @@ export function Footer() {
             <span aria-hidden="true" className="text-line">
               •
             </span>
+            <Link href="/privasi" className="text-brand-700 hover:underline">
+              Privasi
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              &middot;
+            </span>
+            <Link href="/syarat" className="text-brand-700 hover:underline">
+              Syarat Layanan
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              &middot;
+            </span>
             <Link href="/kos" className="text-brand-700 hover:underline">
               Kos
             </Link>

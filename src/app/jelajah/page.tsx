@@ -38,7 +38,7 @@ export async function generateMetadata({
 
   if (matchedCat) {
     const title = `${matchedCat.nama} Preloved di Kota Padang`;
-    const description = `Temukan ${matchedCat.nama.toLowerCase()} bekas berkualitas di Kota Padang lewat Pasa Prelove, marketplace barang preloved Kota Padang. Cek kondisi langsung, COD aman, dan jual beli via WhatsApp.`;
+    const description = `Temukan ${matchedCat.nama.toLowerCase()} bekas berkualitas di Kota Padang lewat Pasa Prelove, marketplace barang preloved Kota Padang. Cek kondisi langsung, COD dan cek barang langsung, dan jual beli via WhatsApp.`;
     const canonical = `${SITE_URL}/jelajah?kategori=${encodeURIComponent(
       matchedCat.slug
     )}`;

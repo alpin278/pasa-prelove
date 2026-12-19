@@ -19,7 +19,7 @@ export function HomeGuestSellerCta() {
             Punya barang bekas layak pakai di Padang?
           </h2>
           <p className="text-xs md:text-sm text-muted">
-            Gratis selamanya, langsung tayang tanpa menunggu antrean persetujuan.
+            Pasang gratis, langsung tayang tanpa menunggu antrean persetujuan.
           </p>
         </div>
         <Link
