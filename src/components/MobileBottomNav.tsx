@@ -82,7 +82,8 @@ export function MobileBottomNav() {
   const isHomeActive = pathname === "/";
   const isExploreActive = pathname.startsWith("/jelajah");
   const isKosActive = pathname.startsWith("/kos");
-  const isSellActive = pathname.startsWith("/dashboard/tambah");
+  const isSellActive =
+    pathname.startsWith("/dashboard/tambah") || pathname.startsWith("/mulai");
   const isProfileActive =
     profileMenuOpen ||
     (pathname.startsWith("/dashboard") &&
@@ -233,7 +234,7 @@ export function MobileBottomNav() {
 
           {/* 3. Jual (tengah) */}
           <Link
-            href="/dashboard/tambah"
+            href={isLoggedIn ? "/dashboard/tambah" : "/mulai?tujuan=jual"}
             aria-label="Jual barang"
             className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center -mt-4"
           >
@@ -248,13 +249,13 @@ export function MobileBottomNav() {
               />
             </span>
             <span
-              className={`text-[10px] leading-none mt-1 ${
+              className={`text-[10px] leading-none mt-1 whitespace-nowrap ${
                 isSellActive
                   ? "text-brand-700 font-semibold"
                   : "text-muted font-medium"
               }`}
             >
-              Jual
+              Jual Barang
             </span>
           </Link>
 

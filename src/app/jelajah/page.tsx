@@ -5,7 +5,7 @@ import {
   getPublicListings,
   getPublicListingsCount,
 } from "@/lib/queries";
-import { SITE_URL } from "@/lib/constants";
+import { PASA_WHATSAPP_NUMBER, SITE_URL } from "@/lib/constants";
 import { ListingCard } from "@/components/ListingCard";
 import { SetupNotice } from "@/components/SetupNotice";
 import { ExploreFilterForm } from "@/components/ExploreFilterForm";
@@ -141,6 +141,10 @@ export default async function JelajahPage({
     ? categories.find((c) => c.slug === filters.kategori)
     : null;
 
+  const mintaDicarikanUrl = `https://wa.me/${PASA_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Halo Kak, saya sedang mencari barang preloved di Padang lewat Pasa Prelove${filters.q ? `, kata kunci "${filters.q}"` : ""}${matchedCat ? `, kategori ${matchedCat.nama}` : ""}${filters.kelurahan ? `, kelurahan ${filters.kelurahan}` : ""}${filters.kecamatan ? `, kecamatan ${filters.kecamatan}` : ""}. Belum ada yang cocok di situs, bisa dibantu carikan?`
+  )}`;
+
   const pageHeading = matchedCat
     ? `${matchedCat.nama} Preloved di Kota Padang`
     : filters.q
@@ -188,14 +192,37 @@ export default async function JelajahPage({
             <ExploreActiveFilters categories={categories} filters={filters} />
 
             {listings.length === 0 ? (
-              <div className="rounded-[20px] bg-surface border border-line p-10 text-center space-y-2">
+              <div className="rounded-[20px] bg-surface border border-line p-8 md:p-10 text-center space-y-4">
                 <i
                   className="bi bi-search text-4xl text-muted block"
                   aria-hidden="true"
                 />
-                <p className="text-sm text-muted">
-                  Tidak ada barang yang cocok dengan pencarian atau saringan Anda.
-                </p>
+                <div className="space-y-1 max-w-md mx-auto">
+                  <h2 className="font-display text-base md:text-lg font-bold text-ink">
+                    Belum ada barang yang cocok
+                  </h2>
+                  <p className="text-xs sm:text-sm text-muted">
+                    Coba longgarkan saringan, atau minta dibantu carikan lewat
+                    WhatsApp CS Pasa Prelove, sebutkan barang yang Anda cari.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <a
+                    href={mintaDicarikanUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
+                  >
+                    <i className="bi bi-whatsapp" aria-hidden="true" />
+                    <span>Minta Dicarikan via WhatsApp</span>
+                  </a>
+                  <a
+                    href="/jelajah"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] border border-line text-sm font-semibold text-ink hover:border-brand-500"
+                  >
+                    <span>Lihat Semua Barang</span>
+                  </a>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">

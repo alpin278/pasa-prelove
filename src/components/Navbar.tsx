@@ -144,7 +144,7 @@ export function Navbar() {
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
                   >
                     <i className="bi bi-plus-lg" aria-hidden="true" />
-                    <span>Jual</span>
+                    <span>Jual Barang</span>
                   </Link>
                   <div className="relative" ref={menuRef}>
                     <button
@@ -219,12 +219,21 @@ export function Navbar() {
                 </>
               )
             ) : (
-              <Link
-                href="/masuk"
-                className="px-3.5 py-2 rounded-[12px] border border-line text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
-              >
-                Masuk
-              </Link>
+              <>
+                <Link
+                  href="/mulai?tujuan=jual"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold whitespace-nowrap transition-opacity duration-150"
+                >
+                  <i className="bi bi-plus-lg" aria-hidden="true" />
+                  <span>Jual Barang</span>
+                </Link>
+                <Link
+                  href="/masuk"
+                  className="px-3.5 py-2 rounded-[12px] border border-line text-sm font-medium text-ink hover:opacity-80 whitespace-nowrap transition-opacity duration-150"
+                >
+                  Masuk
+                </Link>
+              </>
             )}
           </div>
         </div>

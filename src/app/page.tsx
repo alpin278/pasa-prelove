@@ -181,7 +181,7 @@ async function HomeKosSection() {
             </div>
           </div>
           <Link
-            href="/dashboard/kos/tambah"
+            href="/mulai?tujuan=kos"
             className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
           >
             Pasang Kos
@@ -200,7 +200,7 @@ async function HomeKosSection() {
               Pasang info kos gratis agar mudah ditemukan mahasiswa dan pekerja di Padang.
             </p>
             <Link
-              href="/dashboard/kos/tambah"
+              href="/mulai?tujuan=kos"
               className="px-4 py-2 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold shrink-0 transition-opacity duration-150"
             >
               Pasang Kos

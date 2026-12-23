@@ -535,7 +535,7 @@ export function RegisterForm() {
           htmlFor="nama"
           className="block text-sm font-medium text-ink mb-1"
         >
-          Nama Penjual / Toko
+          Nama Penjual, Toko, atau Pemilik Kos
         </label>
         <input
           id="nama"
@@ -690,7 +690,7 @@ export function RegisterForm() {
             <span>Memproses...</span>
           </>
         ) : (
-          <span>Daftar Sebagai Penjual</span>
+          <span>Daftar Gratis</span>
         )}
       </button>
 

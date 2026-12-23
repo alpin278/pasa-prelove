@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getKecamatanList } from "@/lib/queries";
 import { getPublicKosListings } from "@/lib/kosQueries";
-import { SITE_URL } from "@/lib/constants";
+import { PASA_WHATSAPP_NUMBER, SITE_URL } from "@/lib/constants";
 import { SetupNotice } from "@/components/SetupNotice";
 import { KosCard } from "@/components/kos/KosCard";
 import { KosFilterBar } from "@/components/kos/KosFilterBar";
@@ -85,6 +85,10 @@ export default async function KosListPage({
     }),
   ]);
 
+  const mintaDicarikanUrl = `https://wa.me/${PASA_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Halo Kak, saya sedang mencari kos di Padang lewat Pasa Prelove${tipe ? `, tipe ${tipe}` : ""}${kelurahan ? `, kelurahan ${kelurahan}` : ""}${kecamatan ? `, kecamatan ${kecamatan}` : ""}${kampus ? `, dekat ${kampus}` : ""}${maxHarga ? `, harga maksimal Rp${Number(maxHarga).toLocaleString("id-ID")}` : ""}. Belum ada yang cocok di situs, bisa dibantu carikan?`
+  )}`;
+
   const hasOtherFilter = Boolean(
     tipe ||
       kecamatan ||
@@ -118,7 +122,7 @@ export default async function KosListPage({
             </p>
           </div>
           <Link
-            href="/dashboard/kos/tambah"
+            href="/mulai?tujuan=kos"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold shrink-0 transition-opacity duration-150"
           >
             <i className="bi bi-house-add" aria-hidden="true" />
@@ -156,13 +160,22 @@ export default async function KosListPage({
                     : "Belum ada info kos yang tayang"}
               </h2>
               <p className="text-xs sm:text-sm text-muted">
-                Punya kamar kos kosong di Kota Padang? Pasang info kos Anda
-                secara gratis di Pasa Prelove agar mudah ditemukan mahasiswa dan
-                pekerja.
+                Coba longgarkan saringan, atau minta dibantu carikan lewat
+                WhatsApp CS Pasa Prelove. Punya kamar kos kosong? Pasang info
+                kos gratis lewat tombol Pasang Kos di atas.
               </p>
             </div>
-            {onlyAvailable && !hasOtherFilter && (
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <a
+                href={mintaDicarikanUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[12px] bg-brand-600 hover:opacity-95 text-white text-sm font-semibold transition-opacity duration-150"
+              >
+                <i className="bi bi-whatsapp" aria-hidden="true" />
+                <span>Minta Dicarikan via WhatsApp</span>
+              </a>
+              {onlyAvailable && !hasOtherFilter && (
                 <Link
                   href="/kos?tersedia=0"
                   scroll={false}
@@ -171,8 +184,8 @@ export default async function KosListPage({
                   <i className="bi bi-door-closed" aria-hidden="true" />
                   <span>Lihat Kos Penuh Juga</span>
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">

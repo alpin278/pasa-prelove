@@ -351,3 +351,6 @@ export function formatTanggalId(isoDate: string): string {
     year: "numeric",
   }).format(new Date(isoDate));
 }
+
+/** Nomor WhatsApp Business CS Pasa Prelove, format internasional tanpa tanda tambah. */
+export const PASA_WHATSAPP_NUMBER = "6285121993627";
